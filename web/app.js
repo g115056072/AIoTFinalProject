@@ -1,16 +1,17 @@
-/* GridReserve Agent — Minimalist Scrollytelling & Interactive Controller */
+/* GridReserve Agent — Apple Keynote Scrollytelling & Interactive Controller */
 (function () {
   "use strict";
 
   const DATA = window.GRIDRESERVE_DATA || {};
   let apiOnline = false;
+  let currentRateNum = 6.13;
 
   const LIGHT_META = {
-    GREEN: { label: "綠燈", status: "供電充裕", color: "#22c55e" },
-    YELLOW: { label: "黃燈", status: "供電吃緊", color: "#eab308" },
-    ORANGE: { label: "橘燈", status: "供電警戒", color: "#f97316" },
-    RED: { label: "紅燈", status: "限電警戒", color: "#ef4444" },
-    BLACK: { label: "黑燈", status: "限電準備", color: "#64748b" },
+    GREEN: { label: "綠燈", status: "供電充裕", color: "#30d158", glow: "rgba(48, 209, 88, 0.18)" },
+    YELLOW: { label: "黃燈", status: "供電吃緊", color: "#ffd60a", glow: "rgba(255, 214, 10, 0.16)" },
+    ORANGE: { label: "橘燈", status: "供電警戒", color: "#ff9f0a", glow: "rgba(255, 159, 10, 0.20)" },
+    RED: { label: "紅燈", status: "限電警戒", color: "#ff453a", glow: "rgba(255, 69, 58, 0.24)" },
+    BLACK: { label: "黑燈", status: "限電準備", color: "#8e8e93", glow: "rgba(142, 142, 147, 0.16)" },
   };
 
   function esc(str) {
@@ -26,13 +27,13 @@
     let reason = `備轉 ${rCap.toFixed(1)} 萬瓩 > 90 且備轉率 ${rPct.toFixed(2)}% ≥ 10%`;
     if (rCap <= 50) {
       code = "BLACK";
-      reason = `備轉 ${rCap.toFixed(1)} 萬瓩 ≤ 50 萬瓩（絕對容量門檻）`;
+      reason = `備轉 ${rCap.toFixed(1)} 萬瓩 ≤ 50 萬瓩（絕對容量門檻優先）`;
     } else if (rCap <= 90) {
       code = "RED";
-      reason = `備轉 ${rCap.toFixed(1)} 萬瓩 ≤ 90 萬瓩（絕對容量門檻）`;
+      reason = `備轉 ${rCap.toFixed(1)} 萬瓩 ≤ 90 萬瓩（絕對容量門檻優先）`;
     } else if (rPct <= 6) {
       code = "ORANGE";
-      reason = `備轉率 ${rPct.toFixed(2)}% ≤ 6%（比率警戒）`;
+      reason = `備轉率 ${rPct.toFixed(2)}% ≤ 6%（供電警戒）`;
     } else if (rPct < 10) {
       code = "YELLOW";
       reason = `6% < 備轉率 ${rPct.toFixed(2)}% < 10%（供電吃緊）`;
@@ -44,6 +45,18 @@
       reason,
       n1_ratio: Number((rCap / 130.0).toFixed(2)),
     };
+  }
+
+  function animateValue(el, start, end, duration, formatter) {
+    const startTs = performance.now();
+    const step = (now) => {
+      const p = Math.min((now - startTs) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const val = start + (end - start) * eased;
+      el.textContent = formatter(val);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
 
   function mdToCleanHtml(md) {
@@ -91,18 +104,40 @@
       if (res.ok) {
         apiOnline = true;
         document.getElementById("api-badge").classList.add("online");
-        document.getElementById("api-text").textContent = "即時 Python API 已連線";
+        document.getElementById("api-text").textContent = "即時 Python API";
       }
     } catch (_) {
       apiOnline = false;
     }
   }
 
-  function initScrollReveal() {
-    const els = Array.from(document.querySelectorAll(".reveal"));
-    const revealVisibleInViewport = () => {
+  /* =========================================================================
+     SCROLL PROGRESS, ADAPTIVE NAVBAR & REVEALS
+     ========================================================================= */
+  function initChromeAndReveals() {
+    const progressEl = document.getElementById("scroll-progress");
+    const navbar = document.getElementById("navbar");
+    const themedSections = Array.from(document.querySelectorAll("section[data-theme]"));
+    const revealEls = Array.from(document.querySelectorAll(".reveal"));
+
+    const updateChrome = () => {
+      const scrollTop = window.scrollY || window.pageYOffset || 0;
+      const docH = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+      progressEl.style.width = `${Math.min(100, (scrollTop / docH) * 100)}%`;
+
+      // Adaptive navbar polarity based on section under navbar center (y = 28px)
+      let activeTheme = "dark";
+      for (const sec of themedSections) {
+        const r = sec.getBoundingClientRect();
+        if (r.top <= 48 && r.bottom >= 48) {
+          activeTheme = sec.dataset.theme;
+          break;
+        }
+      }
+      navbar.classList.toggle("navbar--dark", activeTheme === "dark");
+
       const vh = window.innerHeight || 900;
-      els.forEach((el) => {
+      revealEls.forEach((el) => {
         if (el.classList.contains("visible")) return;
         const rect = el.getBoundingClientRect();
         if (rect.top <= vh * 0.96 && rect.bottom >= 0) {
@@ -120,45 +155,116 @@
           }
         });
       },
-      { threshold: 0.03, rootMargin: "0px 0px -20px 0px" }
+      { threshold: 0.04, rootMargin: "0px 0px -24px 0px" }
     );
-    els.forEach((el) => io.observe(el));
-    window.addEventListener("scroll", revealVisibleInViewport, { passive: true });
-    window.addEventListener("hashchange", () => setTimeout(revealVisibleInViewport, 80));
-    revealVisibleInViewport();
+    revealEls.forEach((el) => io.observe(el));
+
+    window.addEventListener("scroll", updateChrome, { passive: true });
+    window.addEventListener("hashchange", () => setTimeout(updateChrome, 80));
+    updateChrome();
+
+    // Hero count-up animation
+    document.querySelectorAll(".hm-val[data-count-to]").forEach((el) => {
+      const target = Number(el.dataset.countTo);
+      const dec = Number(el.dataset.decimals || 2);
+      const pre = el.dataset.countPrefix || "";
+      const suf = el.dataset.countSuffix || "";
+      animateValue(el, 0, target, 1100, (v) => `${pre}${v.toFixed(dec)}${suf}`);
+    });
   }
 
   /* =========================================================================
-     SECTION 2: DATA DISCOVERY CHARTS
+     CHAPTER 1: APPLE BENTO GRID
      ========================================================================= */
-  function renderDiscovery(view) {
-    const caption = document.getElementById("discovery-caption");
-    const stage = document.getElementById("discovery-chart");
-    const daily = DATA.daily_series || [];
+  function initBentoGrid() {
+    // 1. 6 Data Anomalies flipper
+    const anomalies = (DATA.cleaning_report && DATA.cleaning_report.anomalous_reserve_rows) || [];
+    const strip = document.getElementById("bento-anomalies");
+    const preview = document.getElementById("bento-anomaly-preview");
 
-    if (view === "conformal") {
-      caption.textContent = "2025-09 至 2026-08 滾動測試期：實際負載（橘線）與 Conformal 校準後 80% 預測區間（藍帶）。";
-      const pts = ((DATA.experiments && DATA.experiments.e1 && DATA.experiments.e1.test_series) || []).filter((_, i) => i % 2 === 0);
-      drawLineChart(stage, pts, true);
-      return;
-    }
+    const showAnomaly = (idx) => {
+      const a = anomalies[idx];
+      if (!a) return;
+      strip.querySelectorAll(".anom-chip").forEach((c, i) => c.classList.toggle("active", i === idx));
+      preview.innerHTML = `
+        <div>
+          <span style="font-size:12px;color:var(--muted);display:block">資料日期：${a.date}</span>
+          <span class="anom-before">${a.raw_reserve_rate_pct}%</span>
+          <span style="margin:0 10px;color:var(--muted)">→</span>
+          <span class="anom-after">${a.recomputed_reserve_rate_pct}%</span>
+        </div>
+        <div style="font-size:13px;color:var(--muted)">
+          備轉容量 ${a.reserve_capacity_wan_kw} ÷ 尖峰負載 ${a.peak_load_wan_kw} 萬瓩
+        </div>`;
+    };
 
-    const sampled = daily.filter((_, i) => i % 4 === 0);
-    if (view === "temp-load") {
-      caption.textContent = "三站平均最高氣溫越高，尖峰用電呈明顯非線性上升（r = +0.77），氣象特徵大幅降低預測誤差。";
-      drawScatter(stage, sampled, "tmax", "load", "三站平均最高氣溫 (℃)", "尖峰負載 (萬瓩)", "#2563eb");
-    } else if (view === "supply-load") {
-      caption.textContent = "台電依預期用電排程機組，使淨尖峰供電能力與負載高度連動（r = +0.91），因此不能只看供電側猜測備轉。";
-      drawScatter(stage, sampled, "load", "supply", "尖峰負載 (萬瓩)", "淨尖峰供電能力 (萬瓩)", "#0284c7");
-    } else {
-      caption.textContent = "調度後的備轉容量率幾乎垂直分散於 6%–30%（r = −0.07），證明單靠天氣模型無法可靠預測備轉率。";
-      drawScatter(stage, sampled, "tmax", "rate", "三站平均最高氣溫 (℃)", "備轉容量率 (%)", "#d97706", 10);
-    }
+    strip.innerHTML = anomalies
+      .map((a, idx) => `<button class="anom-chip ${idx === 0 ? "active" : ""}" data-idx="${idx}">${a.date}</button>`)
+      .join("");
+    strip.addEventListener("click", (e) => {
+      const btn = e.target.closest(".anom-chip");
+      if (btn) showAnomaly(Number(btn.dataset.idx));
+    });
+    if (anomalies.length) showAnomaly(0);
+
+    // 2. 180 Units KB bar
+    const kb = DATA.kb_summary || { fast_capacity_wan_kw: 1580, slow_capacity_wan_kw: 2033 };
+    const totCap = (kb.fast_capacity_wan_kw || 1580) + (kb.slow_capacity_wan_kw || 2033);
+    const fastPct = Math.round(((kb.fast_capacity_wan_kw || 1580) / totCap) * 100);
+    document.getElementById("bento-kb-visual").innerHTML = `
+      <div class="kb-bar">
+        <div class="kb-seg-fast" style="width:${fastPct}%"></div>
+        <div class="kb-seg-slow" style="width:${100 - fastPct}%"></div>
+      </div>
+      <div class="kb-legend">
+        <span><strong style="color:#19873d">● FAST 快速</strong> ${kb.fast_capacity_wan_kw || "—"} 萬瓩 (${fastPct}%)</span>
+        <span><strong>● SLOW 慢速</strong> ${kb.slow_capacity_wan_kw || "—"} 萬瓩</span>
+      </div>`;
+
+    // 3. Interactive 5-Orb Algorithm 2
+    const orbSpecs = [
+      { code: "GREEN", color: "#34c759", text: "綠燈（供電充裕）：備轉容量 > 90 萬瓩 且 備轉率 ≥ 10%" },
+      { code: "YELLOW", color: "#ffd60a", text: "黃燈（供電吃緊）：備轉容量 > 90 萬瓩 且 6% < 備轉率 < 10%" },
+      { code: "ORANGE", color: "#ff9f0a", text: "橘燈（供電警戒）：備轉容量 > 90 萬瓩 且 備轉率 ≤ 6%" },
+      { code: "RED", color: "#ff453a", text: "紅燈（限電警戒）：優先判定絕對值 50 < 備轉容量 ≤ 90 萬瓩" },
+      { code: "BLACK", color: "#3a3a3c", text: "黑燈（限電準備）：優先判定絕對值 備轉容量 ≤ 50 萬瓩" },
+    ];
+    const orbWrap = document.getElementById("bento-orbs");
+    const orbRule = document.getElementById("bento-orb-rule");
+    orbWrap.innerHTML = orbSpecs
+      .map((o, idx) => `<button class="mini-orb ${idx === 0 ? "active" : ""}" data-idx="${idx}" style="background:${o.color}" title="${o.code}"></button>`)
+      .join("");
+    orbRule.textContent = orbSpecs[0].text;
+    orbWrap.addEventListener("click", (e) => {
+      const btn = e.target.closest(".mini-orb");
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      orbWrap.querySelectorAll(".mini-orb").forEach((b, i) => b.classList.toggle("active", i === idx));
+      orbRule.textContent = orbSpecs[idx].text;
+    });
+
+    // 4. Verify Ring draw animation on view
+    const ringFg = document.getElementById("verify-ring-fg");
+    const ringIo = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          ringFg.classList.add("drawn");
+          ringIo.disconnect();
+        }
+      },
+      { threshold: 0.05 }
+    );
+    ringIo.observe(ringFg);
   }
+
+  /* =========================================================================
+     CHAPTER 2: STICKY SPLIT-SCREEN SCROLLYTELLING
+     ========================================================================= */
+  let activeDiscoveryView = "";
 
   function drawScatter(container, pts, xKey, yKey, xLabel, yLabel, color, refY) {
     if (!pts.length) return;
-    const W = 900, H = 325, pL = 64, pR = 36, pT = 24, pB = 50;
+    const W = 720, H = 370, pL = 58, pR = 28, pT = 26, pB = 48;
     const pw = W - pL - pR, ph = H - pT - pB;
     const xs = pts.map((p) => p[xKey]);
     const ys = pts.map((p) => p[yKey]);
@@ -171,31 +277,31 @@
     for (let i = 0; i <= 4; i++) {
       const yv = minY + ((maxY - minY) * i) / 4;
       const y = yAt(yv);
-      svg += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
-      svg += `<text x="${pL - 10}" y="${y + 4}" fill="#64748b" font-size="11.5" text-anchor="end">${yv.toFixed(0)}</text>`;
+      svg += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="#f0f0f2" stroke-width="1"/>`;
+      svg += `<text x="${pL - 10}" y="${y + 4}" fill="#86868b" font-size="11" text-anchor="end">${yv.toFixed(0)}</text>`;
     }
     for (let i = 0; i <= 4; i++) {
       const xv = minX + ((maxX - minX) * i) / 4;
       const x = xAt(xv);
-      svg += `<text x="${x}" y="${pT + ph + 16}" fill="#64748b" font-size="11.5" text-anchor="middle">${xv.toFixed(xKey === "tmax" ? 1 : 0)}</text>`;
+      svg += `<text x="${x}" y="${pT + ph + 18}" fill="#86868b" font-size="11" text-anchor="middle">${xv.toFixed(xKey === "tmax" ? 1 : 0)}</text>`;
     }
     if (refY !== undefined) {
       const ry = yAt(refY);
-      svg += `<line x1="${pL}" y1="${ry}" x2="${W - pR}" y2="${ry}" stroke="#eab308" stroke-dasharray="5 4" stroke-width="1.6"/>`;
-      svg += `<text x="${W - pR - 4}" y="${ry - 6}" fill="#b45309" font-size="11" font-weight="700" text-anchor="end">10% 黃燈基準線</text>`;
+      svg += `<line x1="${pL}" y1="${ry}" x2="${W - pR}" y2="${ry}" stroke="#ff9f0a" stroke-dasharray="5 4" stroke-width="1.6"/>`;
+      svg += `<text x="${W - pR - 4}" y="${ry - 6}" fill="#d97706" font-size="11" font-weight="600" text-anchor="end">10% 黃燈門檻</text>`;
     }
     pts.forEach((p) => {
-      svg += `<circle cx="${xAt(p[xKey]).toFixed(1)}" cy="${yAt(p[yKey]).toFixed(1)}" r="3.4" fill="${color}" opacity="0.52"><title>${p.date}: ${xLabel}=${p[xKey]}, ${yLabel}=${p[yKey]}</title></circle>`;
+      svg += `<circle cx="${xAt(p[xKey]).toFixed(1)}" cy="${yAt(p[yKey]).toFixed(1)}" r="3.6" fill="${color}" opacity="0.56"><title>${p.date}: ${xLabel}=${p[xKey]}, ${yLabel}=${p[yKey]}</title></circle>`;
     });
-    svg += `<text x="${pL + pw / 2}" y="${H - 6}" fill="#475569" font-size="12" font-weight="600" text-anchor="middle">${xLabel}</text>`;
-    svg += `<text x="${pL}" y="14" fill="#475569" font-size="12" font-weight="600">${yLabel}</text>`;
+    svg += `<text x="${pL + pw / 2}" y="${H - 6}" fill="#6e6e73" font-size="12" font-weight="600" text-anchor="middle">${xLabel}</text>`;
+    svg += `<text x="${pL}" y="14" fill="#6e6e73" font-size="12" font-weight="600">${yLabel}</text>`;
     svg += `</svg>`;
     container.innerHTML = svg;
   }
 
-  function drawLineChart(container, pts) {
+  function drawConformalLine(container, pts) {
     if (!pts.length) return;
-    const W = 900, H = 310, pL = 64, pR = 46, pT = 24, pB = 42;
+    const W = 720, H = 370, pL = 58, pR = 44, pT = 26, pB = 42;
     const pw = W - pL - pR, ph = H - pT - pB;
     const vals = pts.flatMap((p) => [p.actual, p.q10, p.q90]);
     const minY = Math.floor((Math.min(...vals) - 100) / 100) * 100;
@@ -207,50 +313,73 @@
     for (let i = 0; i <= 4; i++) {
       const yv = minY + ((maxY - minY) * i) / 4;
       const y = yAt(yv);
-      svg += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
-      svg += `<text x="${pL - 10}" y="${y + 4}" fill="#64748b" font-size="11.5" text-anchor="end">${Math.round(yv)}</text>`;
+      svg += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="#f0f0f2" stroke-width="1"/>`;
+      svg += `<text x="${pL - 10}" y="${y + 4}" fill="#86868b" font-size="11" text-anchor="end">${Math.round(yv)}</text>`;
     }
     const upper = pts.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.q90).toFixed(1)}`).join(" ");
     const lower = [...pts].reverse().map((p, i) => `${xAt(pts.length - 1 - i).toFixed(1)},${yAt(p.q10).toFixed(1)}`).join(" ");
-    svg += `<polygon points="${upper} ${lower}" fill="rgba(37,99,235,0.14)"/>`;
+    svg += `<polygon points="${upper} ${lower}" fill="rgba(0,113,227,0.14)"/>`;
     const q50 = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(p.q50).toFixed(1)}`).join(" ");
     const act = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(p.actual).toFixed(1)}`).join(" ");
-    svg += `<path d="${q50}" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="4 3"/>`;
-    svg += `<path d="${act}" fill="none" stroke="#ea580c" stroke-width="2"/>`;
+    svg += `<path d="${q50}" fill="none" stroke="#0071e3" stroke-width="2" stroke-dasharray="5 3"/>`;
+    svg += `<path d="${act}" fill="none" stroke="#ff6b00" stroke-width="2.2"/>`;
     for (let k = 0; k < 5; k++) {
       const idx = Math.floor((k / 4) * (pts.length - 1));
-      svg += `<text x="${xAt(idx)}" y="${H - 10}" fill="#64748b" font-size="11.5" text-anchor="middle">${pts[idx].date}</text>`;
+      svg += `<text x="${xAt(idx)}" y="${H - 10}" fill="#86868b" font-size="11" text-anchor="middle">${pts[idx].date}</text>`;
     }
-    svg += `<text x="${pL}" y="14" fill="#475569" font-size="12" font-weight="600">萬瓩 ｜ 橘線：實際尖峰負載 ｜ 藍帶：Conformal 80% 區間</text>`;
+    svg += `<text x="${pL}" y="14" fill="#6e6e73" font-size="12" font-weight="600">萬瓩 ｜ 橘線：實際尖峰負載 ｜ 藍帶：Conformal 80% 預測區間</text>`;
     svg += `</svg>`;
     container.innerHTML = svg;
   }
 
-  function initDiscovery() {
-    const btns = document.querySelectorAll("#discovery-tabs .seg-btn");
-    btns.forEach((b) => {
-      b.addEventListener("click", () => {
-        btns.forEach((x) => x.classList.remove("active"));
-        b.classList.add("active");
-        renderDiscovery(b.dataset.view);
-      });
-    });
-    renderDiscovery("temp-load");
+  function setDiscoveryView(view) {
+    if (view === activeDiscoveryView) return;
+    activeDiscoveryView = view;
+    document.querySelectorAll(".story-step").forEach((s) => s.classList.toggle("active", s.dataset.view === view));
 
-    const anomalies = (DATA.cleaning_report && DATA.cleaning_report.anomalous_reserve_rows) || [];
-    document.getElementById("anomalies-grid").innerHTML = anomalies
-      .map(
-        (a) => `
-        <div class="clean-chip">
-          <strong>${a.date}</strong>
-          <div>原始 <s>${a.raw_reserve_rate_pct}%</s> → <strong>${a.recomputed_reserve_rate_pct}%</strong></div>
-        </div>`
-      )
-      .join("");
+    const caption = document.getElementById("discovery-caption");
+    const stage = document.getElementById("discovery-chart");
+    const daily = DATA.daily_series || [];
+    const sampled = daily.filter((_, i) => i % 4 === 0);
+
+    if (view === "temp-load") {
+      caption.textContent = "三測站最高氣溫 vs 尖峰負載（1,339 天散佈圖，r = +0.77）：溫度驅動需求高度可學。";
+      drawScatter(stage, sampled, "tmax", "load", "三站平均最高氣溫 (℃)", "尖峰負載 (萬瓩)", "#0071e3");
+    } else if (view === "supply-load") {
+      caption.textContent = "尖峰負載 vs 淨尖峰供電能力（r = +0.91）：供給端隨用電預期排程連動。";
+      drawScatter(stage, sampled, "load", "supply", "尖峰負載 (萬瓩)", "淨尖峰供電能力 (萬瓩)", "#5ac8fa");
+    } else if (view === "temp-rate") {
+      caption.textContent = "最高氣溫 vs 備轉容量率（r = −0.07）：調度後殘差無關氣溫，不可直接預測。";
+      drawScatter(stage, sampled, "tmax", "rate", "三站平均最高氣溫 (℃)", "備轉容量率 (%)", "#ff9f0a", 10);
+    } else {
+      caption.textContent = "2025-09 至 2026-08 滾動測試期：實際負載與 Conformal 校準 80% 區間。";
+      const pts = ((DATA.experiments && DATA.experiments.e1 && DATA.experiments.e1.test_series) || []).filter((_, i) => i % 2 === 0);
+      drawConformalLine(stage, pts);
+    }
+  }
+
+  function initDiscovery() {
+    const steps = Array.from(document.querySelectorAll(".story-step"));
+    steps.forEach((step) => {
+      step.addEventListener("click", () => setDiscoveryView(step.dataset.view));
+    });
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setDiscoveryView(entry.target.dataset.view);
+          }
+        });
+      },
+      { rootMargin: "-35% 0px -45% 0px", threshold: 0.1 }
+    );
+    steps.forEach((s) => io.observe(s));
+    setDiscoveryView("temp-load");
   }
 
   /* =========================================================================
-     SECTION 3: DARK N-1 SIMULATOR
+     CHAPTER 3: PITCH-BLACK PRO N-1 SIMULATOR
      ========================================================================= */
   const simSelected = new Set(["興達新#2"]);
 
@@ -329,12 +458,17 @@
     const post = sc.scenario;
     const base = sc.baseline;
     const light = post.light;
+    const meta = LIGHT_META[light.code] || LIGHT_META.GREEN;
 
-    document.getElementById("sim-orb").className = `light-orb orb-${light.code}`;
+    document.getElementById("sim-orb").className = `pro-orb orb-${light.code}`;
+    document.getElementById("sim-ambient").style.background = `radial-gradient(circle, ${meta.glow}, transparent 68%)`;
     document.getElementById("sim-light-title").textContent = `${light.label_zh} · ${light.status_zh}`;
     document.getElementById("sim-light-reason").textContent = light.reason;
 
-    document.getElementById("sim-rate-val").textContent = `${post.reserve_rate_pct.toFixed(2)}%`;
+    const rateEl = document.getElementById("sim-rate-val");
+    animateValue(rateEl, currentRateNum, post.reserve_rate_pct, 360, (v) => `${v.toFixed(2)}%`);
+    currentRateNum = post.reserve_rate_pct;
+
     document.getElementById("sim-cap-val").textContent = `${post.reserve_capacity_wan_kw.toFixed(1)} 萬瓩`;
     document.getElementById("sim-n1-val").textContent = `${post.n1_ratio.toFixed(2)}x`;
     document.getElementById("sim-prob-val").textContent = `${post.prob_below_10pct.toFixed(1)}%`;
@@ -353,13 +487,13 @@
           <div class="sim-bar-row">
             <span>${r.name}</span>
             <div class="sim-bar-track"><div class="sim-bar-fill" style="width:${w}%;background:${col}"></div></div>
-            <span class="mono-readout">${r.val.toFixed(2)}%</span>
+            <span class="inst-mono">${r.val.toFixed(2)}%</span>
           </div>`;
       })
       .join("");
 
     document.getElementById("sim-footnote").textContent =
-      `已扣除停機 ${sc.supply.total_outage_wan_kw} 萬瓩｜參考供電：${sc.supply.s_ref_wan_kw} 萬瓩（${sc.supply.source}）｜日間尖峰口徑`;
+      `已扣除停機 ${sc.supply.total_outage_wan_kw} 萬瓩｜參考供電 ${sc.supply.s_ref_wan_kw} 萬瓩（${sc.supply.source}）｜日間尖峰口徑`;
   }
 
   async function refreshSimulator() {
@@ -389,8 +523,11 @@
 
   function initSimulator() {
     const wrap = document.getElementById("sim-units");
-    const sortedUnits = [...(DATA.selectable_units || [])].sort((a, b) => Number(b.is_new_unit) - Number(a.is_new_unit) || b.capacity_wan_kw - a.capacity_wan_kw);
+    const sortedUnits = [...(DATA.selectable_units || [])].sort(
+      (a, b) => Number(b.is_new_unit) - Number(a.is_new_unit) || b.capacity_wan_kw - a.capacity_wan_kw
+    );
     const list = sortedUnits.slice(0, 12);
+
     wrap.innerHTML = list
       .map(
         (u) => `
@@ -435,7 +572,7 @@
   }
 
   /* =========================================================================
-     SECTION 4: SEQUENTIAL ANIMATED AI AGENT CONSOLE
+     CHAPTER 4: APPLE INTELLIGENCE STYLE AGENT CONSOLE
      ========================================================================= */
   function clientFallbackAgent(q) {
     if (DATA.sample_responses && DATA.sample_responses[q]) return DATA.sample_responses[q];
@@ -492,45 +629,39 @@
     const isRefusal = res.status === "SAFE_REFUSAL";
     const ver = res.verification || {};
 
-    // Stage 1: Pipeline Bar
     const pipeHtml = `
       <div class="agent-pipe stage-item">
-        <span class="pipe-chip">① 意圖：<strong>${esc(res.intent)}</strong></span>
-        <span>→</span>
-        <span class="pipe-chip ${isRefusal ? "refused" : "ok"}">${isRefusal ? "② 涵蓋檢查：安全拒答" : "② 涵蓋檢查：通過"}</span>
-        <span>→</span>
-        <span class="pipe-chip">③ 工具與領域知識庫</span>
-        <span>→</span>
-        <span class="pipe-chip ok">④ Verify Gate：溯源 ${ver.traceability_rate_pct ?? 100}% · 幻覺 ${ver.hallucination_rate_pct ?? 0}%</span>
+        <span class="pipe-chip">意圖：<strong>${esc(res.intent)}</strong></span>
+        <span class="pipe-chip ${isRefusal ? "refused" : "ok"}">${isRefusal ? "涵蓋檢查：安全拒答" : "涵蓋檢查：通過"}</span>
+        <span class="pipe-chip ok">Verify Gate：溯源 ${ver.traceability_rate_pct ?? 100}% · 幻覺 ${ver.hallucination_rate_pct ?? 0}%</span>
       </div>`;
 
-    // Stage 2: Distilled KPI Strip
     let kpis = [];
     if (isRefusal) {
       kpis = [
         { label: "保護機制", val: "SAFE_REFUSAL" },
         { label: "未驗證數字", val: "0 筆" },
-        { label: "幻覺風險", val: "已攔截 0.0%" },
+        { label: "幻覺攔截", val: "100% 安全" },
       ];
     } else if (res.payload && res.payload.scenario) {
       const sc = res.payload.scenario;
       const post = res.intent === "WHATIF" ? sc.scenario : sc.baseline;
       kpis = [
         { label: "供電燈號", val: `${post.light.label_zh} · ${post.light.status_zh}` },
-        { label: "尖峰負載預測 (q50)", val: `${sc.load.q50_wan_kw} 萬瓩` },
-        { label: "備轉容量 / 備轉率", val: `${post.reserve_capacity_wan_kw} 萬瓩 (${post.reserve_rate_pct}%)` },
+        { label: "尖峰負載 (q50)", val: `${sc.load.q50_wan_kw} 萬瓩` },
+        { label: "備轉容量 / 率", val: `${post.reserve_capacity_wan_kw} 萬瓩 (${post.reserve_rate_pct}%)` },
         { label: "N-1 最大單機比", val: `${post.light.n1_ratio}x` },
       ];
     } else if (res.payload && res.payload.diagnosis) {
       const dg = res.payload.diagnosis;
       kpis = [
         { label: "事件日燈號", val: `${dg.light.label_zh} (${dg.system_comparison.actual_reserve_rate_pct}%)` },
-        { label: "7 週基準平均", val: `${dg.system_comparison.baseline_reserve_rate_pct}%` },
-        { label: "最大出力減少", val: `${dg.top_drops[0].unit_group} (${dg.top_drops[0].delta_wan_kw} 萬瓩)` },
+        { label: "7 週基準", val: `${dg.system_comparison.baseline_reserve_rate_pct}%` },
+        { label: "最大減發機組", val: `${dg.top_drops[0].unit_group} (${dg.top_drops[0].delta_wan_kw})` },
       ];
     } else {
       kpis = [
-        { label: "領域知識檢索", val: "已引用 M1–M5 與文獻" },
+        { label: "領域知識庫", val: "M1–M5 與文獻引用" },
         { label: "溯源檢查", val: `${ver.traceability_rate_pct ?? 100}% 通過` },
       ];
     }
@@ -538,15 +669,13 @@
       .map((k) => `<div class="agent-kpi"><small>${esc(k.label)}</small><strong>${esc(k.val)}</strong></div>`)
       .join("")}</div>`;
 
-    // Stage 3: Narrative
     const narrativeHtml = `<div class="agent-narrative stage-item">${mdToCleanHtml(res.explanation)}</div>`;
 
-    // Stage 4: Provenance Chips
     const traces = res.evidence_trace || [];
     const provHtml = `
       <div class="provenance-bar stage-item">
         <div class="provenance-head">
-          <span>數字溯源驗證標籤（點擊檢視來源工具與公式）</span>
+          <span>數字溯源驗證標籤（點擊檢視來源工具與計算式）</span>
           <span>${traces.length} 筆可追溯數字</span>
         </div>
         <div class="prov-chips">
@@ -558,7 +687,7 @@
                       `<button class="prov-chip ${idx === 0 ? "active" : ""}" data-idx="${idx}"><strong>${esc(t.id)}</strong> ${esc(t.label)}: ${t.value} ${esc(t.unit || "")}</button>`
                   )
                   .join("")
-              : '<span style="font-size:13px;color:var(--text-muted)">本次回覆無未驗證數值宣告。</span>'
+              : '<span style="font-size:13px;color:var(--muted)">本次回覆無未驗證數值宣告。</span>'
           }
         </div>
         <div class="prov-detail" id="prov-detail">${
@@ -577,10 +706,8 @@
       });
     });
 
-    // Sequential reveal one after another
-    const items = stage.querySelectorAll(".stage-item");
-    items.forEach((el, idx) => {
-      setTimeout(() => el.classList.add("in"), 60 + idx * 140);
+    stage.querySelectorAll(".stage-item").forEach((el, idx) => {
+      setTimeout(() => el.classList.add("in"), 50 + idx * 120);
     });
   }
 
@@ -624,15 +751,15 @@
   }
 
   /* =========================================================================
-     SECTION 5: 2025-09 INCIDENT TIMELINE & ATTRIBUTION
+     CHAPTER 5: 2025-09 INCIDENT TIMELINE & ATTRIBUTION
      ========================================================================= */
   function renderAttribution(diag) {
     const cmp = diag.system_comparison;
     document.getElementById("attr-summary").innerHTML = `
-      <div><small class="tele-label">事件日備轉率</small><strong>${cmp.actual_reserve_rate_pct}% (${diag.light.label_zh})</strong></div>
-      <div><small class="tele-label">前 7 週同星期基準</small><strong>${cmp.baseline_reserve_rate_pct}%</strong></div>
-      <div><small class="tele-label">淨尖峰供電變化</small><strong>${cmp.supply_delta_wan_kw >= 0 ? "+" : ""}${cmp.supply_delta_wan_kw} 萬瓩</strong></div>
-      <div><small class="tele-label">尖峰負載變化</small><strong>${cmp.load_delta_wan_kw >= 0 ? "+" : ""}${cmp.load_delta_wan_kw} 萬瓩</strong></div>
+      <div><span>事件日備轉率</span><strong>${cmp.actual_reserve_rate_pct}% (${diag.light.label_zh})</strong></div>
+      <div><span>前 7 週同星期基準</span><strong>${cmp.baseline_reserve_rate_pct}%</strong></div>
+      <div><span>淨尖峰供電變化</span><strong>${cmp.supply_delta_wan_kw >= 0 ? "+" : ""}${cmp.supply_delta_wan_kw} 萬瓩</strong></div>
+      <div><span>尖峰負載變化</span><strong>${cmp.load_delta_wan_kw >= 0 ? "+" : ""}${cmp.load_delta_wan_kw} 萬瓩</strong></div>
     `;
     const drops = (diag.top_drops || []).slice(0, 6);
     const maxMag = Math.max(80, ...drops.map((d) => Math.abs(d.delta_wan_kw)));
@@ -650,14 +777,16 @@
     document.getElementById("attr-caveat").textContent = diag.caveat || "";
 
     requestAnimationFrame(() => {
-      document.querySelectorAll("#attr-bars .attr-fill").forEach((el) => {
-        el.style.width = el.dataset.w;
+      requestAnimationFrame(() => {
+        document.querySelectorAll("#attr-bars .attr-fill").forEach((el) => {
+          el.style.width = el.dataset.w;
+        });
       });
     });
   }
 
   async function selectIncidentDate(dateStr) {
-    document.querySelectorAll(".tl-node").forEach((n) => n.classList.toggle("active", n.dataset.date === dateStr));
+    document.querySelectorAll(".rail-node").forEach((n) => n.classList.toggle("active", n.dataset.date === dateStr));
     document.getElementById("diag-select").value = dateStr;
 
     if (apiOnline) {
@@ -674,7 +803,7 @@
     if (cached) {
       renderAttribution(cached);
     } else {
-      document.getElementById("attr-summary").innerHTML = `<div>此日期離線快取未收錄；請啟動 <code>python -m app.web_server</code> 查詢全部 35 天。</div>`;
+      document.getElementById("attr-summary").innerHTML = `<div>離線快取未收錄此日；請執行 <code>python -m app.web_server</code> 查詢全部 35 天。</div>`;
       document.getElementById("attr-bars").innerHTML = "";
     }
   }
@@ -684,14 +813,14 @@
     const sel = document.getElementById("diag-select");
     sel.innerHTML = lowDays.map((d) => `<option value="${d.date}">${d.date} (${d.reserve_rate_pct}%)</option>`).join("");
     sel.addEventListener("change", () => selectIncidentDate(sel.value));
-    document.querySelectorAll(".tl-node").forEach((node) => {
+    document.querySelectorAll(".rail-node").forEach((node) => {
       node.addEventListener("click", () => selectIncidentDate(node.dataset.date));
     });
     selectIncidentDate("2025-09-23");
   }
 
   /* =========================================================================
-     SECTION 6: EXPERIMENTS E1-E4 & MENTAL MODELS
+     CHAPTER 6 & 7: PITCH-BLACK PROOF (E1-E4) & MENTAL MODELS
      ========================================================================= */
   function renderExperiment(key) {
     const exps = DATA.experiments || {};
@@ -700,63 +829,69 @@
     if (key === "e3") {
       const rows = (exps.e3 && exps.e3.summary_table) || [];
       stage.innerHTML = `
-        <div class="canvas-caption">40 題基準評估（預測 10 / 情境 10 / 歸因 8 / 解釋 6 / 拒答陷阱 6）：數字正確率與幻覺率比較。</div>
-        <div class="exp-bars">
+        <div class="proof-hero-stat">100% 溯源 · 0.0% 幻覺</div>
+        <p class="proof-lead">40 題跨意圖評估基準（預測 10 / 情境 10 / 歸因 8 / 解釋 6 / 拒答陷阱 6）之數字正確率對照。</p>
+        <div class="proof-bars">
           ${rows
-            .map(
-              (r) => `
-              <div class="exp-row">
-                <strong>${esc(r.system)}</strong>
-                <div class="exp-track"><div class="exp-fill" style="width:${r.numerical_accuracy_pct}%;background:${r.hallucination_rate_pct === 0 ? "#16a34a" : "#2563eb"}"></div></div>
-                <span>正確 ${r.numerical_accuracy_pct}% · 幻覺 ${r.hallucination_rate_pct}%</span>
-              </div>`
-            )
+            .map((r) => {
+              const bg = r.hallucination_rate_pct === 0 ? "linear-gradient(90deg,#30d158,#5ac8fa)" : "linear-gradient(90deg,#0071e3,#5ac8fa)";
+              return `
+                <div class="proof-row">
+                  <strong>${esc(r.system)}</strong>
+                  <div class="proof-track"><div class="proof-fill" style="width:${r.numerical_accuracy_pct}%;background:${bg}"></div></div>
+                  <span>正確 ${r.numerical_accuracy_pct}% · 幻覺 ${r.hallucination_rate_pct}%</span>
+                </div>`;
+            })
             .join("")}
         </div>
-        <details class="minimal-drawer"><summary><span>展開 4 項指標完整數據</span><span class="drawer-arrow">+</span></summary>
-          <div class="drawer-body"><div class="clean-grid">${rows
+        <details class="proof-drawer"><summary>檢視四項完整指標數據 +</summary>
+          <div class="proof-chips">${rows
             .map(
               (r) =>
-                `<div class="clean-chip"><strong>${esc(r.system)}</strong><div>正確 ${r.numerical_accuracy_pct}%｜溯源 ${r.traceability_rate_pct}%｜拒答 ${r.safe_refusal_accuracy_pct}%｜幻覺 ${r.hallucination_rate_pct}%</div></div>`
+                `<div class="proof-chip"><strong>${esc(r.system)}</strong><div>正確 ${r.numerical_accuracy_pct}%｜溯源 ${r.traceability_rate_pct}%｜拒答 ${r.safe_refusal_accuracy_pct}%｜幻覺 ${r.hallucination_rate_pct}%</div></div>`
             )
-            .join("")}</div></div>
+            .join("")}</div>
         </details>`;
     } else if (key === "e1") {
       const rows = (exps.e1 && exps.e1.models_comparison) || [];
       const maxMae = Math.max(...rows.map((r) => r.mae), 320);
       stage.innerHTML = `
-        <div class="canvas-caption">滾動重訓測試期（2025-09 ~ 2026-08 共 365 天）負載預測平均絕對誤差 MAE（越短越準確）。</div>
-        <div class="exp-bars">
+        <div class="proof-hero-stat">−77% 負載誤差</div>
+        <p class="proof-lead">滾動重訓測試期（2025-09 ~ 2026-08 共 365 天）平均絕對誤差 MAE（越短越準確）。</p>
+        <div class="proof-bars">
           ${rows
-            .map(
-              (r) => `
-              <div class="exp-row">
-                <span>${esc(r.desc || r.model)}</span>
-                <div class="exp-track"><div class="exp-fill" style="width:${(r.mae / maxMae) * 100}%;background:${r.mae < 90 ? "#16a34a" : "#64748b"}"></div></div>
-                <span>${r.mae} 萬瓩</span>
-              </div>`
-            )
+            .map((r) => {
+              const bg = r.mae < 90 ? "linear-gradient(90deg,#30d158,#5ac8fa)" : "rgba(255,255,255,0.28)";
+              return `
+                <div class="proof-row">
+                  <span>${esc(r.desc || r.model)}</span>
+                  <div class="proof-track"><div class="proof-fill" style="width:${(r.mae / maxMae) * 100}%;background:${bg}"></div></div>
+                  <span>${r.mae} 萬瓩 (${r.coverage_80_pct}% 涵蓋)</span>
+                </div>`;
+            })
             .join("")}
         </div>`;
     } else if (key === "e2") {
       const e2 = exps.e2 || {};
       stage.innerHTML = `
-        <div class="canvas-caption">2025-09 興達與林口事故回測（9/9–9/23）：扣除停機容量使備轉誤差顯著下降，且 9/23 歸因將林口#2 排為第 1 大減發機組。</div>
-        <div class="exp-bars">
-          <div class="exp-row"><span>無停機基準（參考供電未扣停機）</span><div class="exp-track"><div class="exp-fill" style="width:100%;background:#94a3b8"></div></div><span>MAE ${e2.baseline_no_outage_mae_wan_kw} 萬瓩</span></div>
-          <div class="exp-row"><strong>GridReserve 情境推演引擎</strong><div class="exp-track"><div class="exp-fill" style="width:${(e2.scenario_engine_mae_wan_kw / e2.baseline_no_outage_mae_wan_kw) * 100}%;background:#16a34a"></div></div><span>MAE ${e2.scenario_engine_mae_wan_kw} 萬瓩</span></div>
+        <div class="proof-hero-stat">283.5 → 207.4 萬瓩</div>
+        <p class="proof-lead">2025-09 興達新#2 與林口#2 事故回測（9/9–9/23）：情境推演顯著降低備轉誤差並提升燈號一致率。</p>
+        <div class="proof-bars">
+          <div class="proof-row"><span>無停機基準（未扣除停機）</span><div class="proof-track"><div class="proof-fill" style="width:100%;background:rgba(255,255,255,0.28)"></div></div><span>MAE ${e2.baseline_no_outage_mae_wan_kw} 萬瓩</span></div>
+          <div class="proof-row"><strong>GridReserve 情境引擎</strong><div class="proof-track"><div class="proof-fill" style="width:${(e2.scenario_engine_mae_wan_kw / e2.baseline_no_outage_mae_wan_kw) * 100}%;background:linear-gradient(90deg,#30d158,#5ac8fa)"></div></div><span>MAE ${e2.scenario_engine_mae_wan_kw} 萬瓩</span></div>
         </div>`;
     } else {
       const e4 = exps.e4 || {};
       const cases = (e4.cases || []).slice(0, 8);
       stage.innerHTML = `
-        <div class="canvas-caption">Algorithm 2 雙邏輯燈號邊界程式測試：<strong>${e4.passed_cases}/${e4.total_cases} 全數通過 (${e4.pass_rate_pct}%)</strong>，包含「絕對值優先於比率」覆蓋案例。</div>
-        <div class="clean-grid">
-          ${cases.map((c) => `<div class="clean-chip"><strong>${c.actual}</strong> · ${esc(c.description)}</div>`).join("")}
+        <div class="proof-hero-stat">${e4.passed_cases}/${e4.total_cases} 邊界全數通過</div>
+        <p class="proof-lead">Algorithm 2 雙邏輯燈號程式化邊界測試（含 50/90 萬瓩絕對值優先覆蓋）。</p>
+        <div class="proof-chips">
+          ${cases.map((c) => `<div class="proof-chip"><strong>${c.actual}</strong> · ${esc(c.description)}</div>`).join("")}
         </div>`;
     }
 
-    stage.querySelectorAll(".exp-fill").forEach((bar) => {
+    stage.querySelectorAll(".proof-fill").forEach((bar) => {
       const targetW = bar.style.width;
       bar.style.width = "0%";
       requestAnimationFrame(() => {
@@ -767,8 +902,8 @@
     });
   }
 
-  function initExperiments() {
-    const btns = document.querySelectorAll("#exp-tabs .seg-btn");
+  function initExperimentsAndModels() {
+    const btns = document.querySelectorAll("#exp-tabs .pf-btn");
     btns.forEach((b) => {
       b.addEventListener("click", () => {
         btns.forEach((x) => x.classList.remove("active"));
@@ -809,11 +944,12 @@
 
   document.addEventListener("DOMContentLoaded", async () => {
     await checkApi();
-    initScrollReveal();
+    initChromeAndReveals();
+    initBentoGrid();
     initDiscovery();
     initSimulator();
     initAgent();
     initIncident();
-    initExperiments();
+    initExperimentsAndModels();
   });
 })();
