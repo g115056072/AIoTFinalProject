@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GridReserve Agent — 台灣電網備轉風險 Domain AI</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top 2px Scroll Progress Bar -->
+  <div class="scroll-progress" id="scroll-progress"></div>
+
+  <!-- Adaptive Apple-Style 52px Frosted Navbar -->
+  <header class="navbar navbar--dark" id="navbar">
+    <div class="nav-inner">
+      <a href="#hero" class="nav-brand">
+        <span class="brand-glyph">⚡</span>
+        <span>GridReserve</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#highlights">系統亮點</a>
+        <a href="#discovery">資料探索</a>
+        <a href="#simulator">N-1 模擬器</a>
+        <a href="#agent">AI 溯源推演</a>
+        <a href="#incident">9月事故</a>
+        <a href="#proof">實驗驗證</a>
+      </nav>
+      <div class="api-badge" id="api-badge">
+        <span class="api-dot"></span>
+        <span id="api-text">離線實測模式</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 0. PITCH-BLACK KEYNOTE HERO -->
+  <section class="section section-black hero" id="hero" data-theme="dark">
+    <div class="hero-aura"></div>
+    <div class="container hero-center">
+      <div class="eyebrow reveal">GridReserve Agent · Taiwan Power Grid</div>
+      <h1 class="hero-title reveal" style="--delay: 80ms">
+        備轉容量率，<br />不是天氣的函數。
+      </h1>
+      <p class="hero-editorial reveal" style="--delay: 160ms">
+        台灣電網的每日備轉率是調度後的結果，與氣溫相關僅 −0.07。
+        我們<strong>將可預測的尖峰負載交給機器學習</strong>，<strong>將供給變動交給 N-1 情境推演</strong>，並讓每一個輸出數字都經由 Verify Gate 百分百可溯源。
+      </p>
+
+      <div class="hero-ctas reveal" style="--delay: 240ms">
+        <a href="#simulator" class="apple-btn apple-btn-blue">體驗 N-1 模擬器</a>
+        <a href="#agent" class="apple-link-cta">進入 AI 溯源推演 <span aria-hidden="true">›</span></a>
+      </div>
+
+      <div class="hero-metrics reveal" style="--delay: 320ms">
+        <div class="hero-metric">
+          <div class="hm-val" data-count-prefix="+" data-count-to="0.77" data-decimals="2">+0.77</div>
+          <div class="hm-label">尖峰負載 × 氣溫相關</div>
+        </div>
+        <div class="hero-metric">
+          <div class="hm-val hm-amber" data-count-prefix="−" data-count-to="0.07" data-decimals="2">−0.07</div>
+          <div class="hm-label">備轉率 × 氣溫相關</div>
+        </div>
+        <div class="hero-metric">
+          <div class="hm-val hm-green" data-count-suffix="%" data-count-to="0.0" data-decimals="1">0.0%</div>
+          <div class="hm-label">40 題基準幻覺率</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. APPLE BENTO GRID: ARCHITECTURAL BREAKTHROUGHS -->
+  <section class="section section-light" id="highlights" data-theme="light">
+    <div class="container">
+      <div class="section-intro reveal">
+        <span class="kicker">核心工程突破</span>
+        <h2 class="section-headline">從真實台電營運資料中，<br />重新定義可靠度的每一層。</h2>
+      </div>
+
+      <div class="bento-grid">
+        <!-- Bento 1 (Wide): 6 Data Anomalies -->
+        <div class="bento-card bento-wide reveal">
+          <div class="bento-top">
+            <span class="bento-tag">資料品質貢獻 · Rule 1</span>
+            <h3>發現並修正台電公開主檔<br />6 筆 10 倍異常備轉率。</h3>
+            <p class="two-tone">
+              以 2025 年重疊 365 天交叉驗證（反推誤差僅 <strong>0.0123%</strong>），自動偵測並依公式重算異常值。點擊日期檢視修正前後對照：
+            </p>
+          </div>
+          <div class="anomaly-strip" id="bento-anomalies"></div>
+          <div class="anomaly-preview" id="bento-anomaly-preview"></div>
+        </div>
+
+        <!-- Bento 2: 180 Units KB -->
+        <div class="bento-card reveal" style="--delay: 90ms">
+          <div class="bento-top">
+            <span class="bento-tag">機組知識庫 · kb/units.csv</span>
+            <h3>180 部水火力機組</h3>
+            <p class="two-tone">
+              彙整 175 部既有設備（2,963 萬瓩）並補充<strong>興達新 #1–#3、台中新 #1–#2</strong>（各 130 萬瓩），人工標註快慢速起停分類。
+            </p>
+          </div>
+          <div class="bento-kb-visual" id="bento-kb-visual"></div>
+        </div>
+
+        <!-- Bento 3: Interactive 5-Orb Algorithm 2 -->
+        <div class="bento-card reveal" style="--delay: 140ms">
+          <div class="bento-top">
+            <span class="bento-tag">Algorithm 2 · 雙邏輯燈號</span>
+            <h3>先判絕對容量，再判比率。</h3>
+            <p class="two-tone">點擊五色燈號球，即時檢視台電正式門檻與優先覆蓋規則：</p>
+          </div>
+          <div class="five-orbs" id="bento-orbs"></div>
+          <div class="orb-rule-readout" id="bento-orb-rule"></div>
+        </div>
+
+        <!-- Bento 4 (Wide): 100% Traceable Verify Gate -->
+        <div class="bento-card bento-wide bento-flex reveal" style="--delay: 180ms">
+          <div class="bento-flex-copy">
+            <span class="bento-tag">Verify Gate · 防幻覺關卡</span>
+            <h3>每個數字皆有工具編號與算式，無依據就安全拒答。</h3>
+            <p class="two-tone">
+              所有工具數值先寫入 <strong>ToolRegistry</strong>；LLM 僅負責詮釋。若出現未註冊數字，自動重生成（最多 2 次），面對夜尖峰或未列管民營電廠直接觸發 <strong>SAFE_REFUSAL</strong>。
+            </p>
+          </div>
+          <div class="ring-widget" id="bento-ring">
+            <svg viewBox="0 0 140 140" class="ring-svg">
+              <circle cx="70" cy="70" r="56" class="ring-bg"></circle>
+              <circle cx="70" cy="70" r="56" class="ring-fg" id="verify-ring-fg"></circle>
+            </svg>
+            <div class="ring-center">
+              <strong>100%</strong>
+              <span>40/40 溯源</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. STICKY SPLIT-SCREEN SCROLLYTELLING: DATA DISCOVERY -->
+  <section class="section section-white" id="discovery" data-theme="light">
+    <div class="container">
+      <div class="section-intro reveal">
+        <span class="kicker">實證探索 · 1,339 天</span>
+        <h2 class="section-headline">為什麼我們不預測備轉率，<br />而是預測負載？</h2>
+      </div>
+
+      <div class="story-layout">
+        <!-- Left Scrolling Steps -->
+        <div class="story-steps" id="story-steps">
+          <article class="story-step active" data-view="temp-load">
+            <span class="step-num">01</span>
+            <h3>氣溫推升尖峰負載</h3>
+            <p class="two-tone">
+              冷氣與工業散熱負荷隨夏季高溫非線性攀升，三站平均最高氣溫與尖峰負載的皮爾森相關高達 <strong>r = +0.77</strong>，是極佳的機器學習預測訊號。
+            </p>
+          </article>
+
+          <article class="story-step" data-view="supply-load">
+            <span class="step-num">02</span>
+            <h3>供電能力隨負載連動調度</h3>
+            <p class="two-tone">
+              台電每日依預測負載安排機組併聯與歲修，使淨尖峰供電能力與負載相關達 <strong>r = +0.91</strong>。供電側本身是人為調度決策，並非自然隨機變數。
+            </p>
+          </article>
+
+          <article class="story-step" data-view="temp-rate">
+            <span class="step-num">03</span>
+            <h3>備轉率淪為調度殘差</h3>
+            <p class="two-tone">
+              當供電隨負載上下移動，兩者相減後的備轉容量率幾乎與氣溫無關（<strong>r = −0.07</strong>）。直接訓練備轉率模型，平均誤差高達 5.27 個百分點，毫無預測增益。
+            </p>
+          </article>
+
+          <article class="story-step" data-view="conformal">
+            <span class="step-num">04</span>
+            <h3>Conformal 分位數負載區間</h3>
+            <p class="two-tone">
+              我們改用氣象與日曆特徵預測尖峰負載，經 Split Conformal 校準產生 <strong>10% / 50% / 90%</strong> 預測帶，滾動測試 MAE 降至 <strong>72.99–84.21 萬瓩</strong>。
+            </p>
+          </article>
+        </div>
+
+        <!-- Right Sticky Stage -->
+        <div class="story-sticky">
+          <div class="sticky-stage">
+            <div class="stage-caption" id="discovery-caption"></div>
+            <div class="stage-svg-box" id="discovery-chart"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. PITCH-BLACK PRO INSTRUMENT: N-1 SIMULATOR -->
+  <section class="section section-black simulator-section" id="simulator" data-theme="dark">
+    <div class="sim-ambient" id="sim-ambient"></div>
+    <div class="container sim-container">
+      <div class="section-intro centered reveal">
+        <span class="kicker dark">N-1 情境推演儀表</span>
+        <h2 class="section-headline">一部大型機組跳機，<br />燈號如何瞬間改寫？</h2>
+        <p class="section-sub-dark">
+          自由組合 2025–2026 日期、跳機機組與極端氣溫衝擊，即時檢視 S′ = S<sub>ref</sub> − 停機容量 與雙邏輯燈號判定。
+        </p>
+      </div>
+
+      <div class="pro-instrument reveal">
+        <!-- Left Controls -->
+        <div class="inst-controls">
+          <div class="inst-group">
+            <span class="inst-label">推演基準日期</span>
+            <div class="inst-pills">
+              <button class="inst-pill active sim-date-btn" data-date="2025-09-18">2025-09-18 事故期</button>
+              <button class="inst-pill sim-date-btn" data-date="2025-09-23">2025-09-23 最低點</button>
+              <button class="inst-pill sim-date-btn" data-date="2026-07-15">2026-07-15 盛夏</button>
+              <button class="inst-pill sim-date-btn" data-date="2026-11-19">2026-11-19 未來</button>
+              <input type="date" id="sim-date" class="apple-date-dark" value="2025-09-18" min="2023-01-01" max="2026-12-21" />
+            </div>
+          </div>
+
+          <div class="inst-group">
+            <div class="switchboard-bar">
+              <div>
+                <span class="inst-label" style="margin-bottom:4px">電廠機組斷路器盤 · 點擊撥動 ON / TRIP</span>
+                <div class="switch-status-line" id="sim-switch-status">併聯 7 / 8 部 · 跳機 −130.0 萬瓩</div>
+              </div>
+              <div class="switchboard-actions">
+                <button class="inst-mini-btn sim-preset-trip" data-units="興達新#2,林口#2" data-date="2025-09-18">2025-09 雙機事故</button>
+                <button class="inst-mini-btn sim-preset-trip" data-units="興達新#2,台中新#1">雙 130 萬考驗</button>
+                <button class="inst-mini-btn accent" id="sim-reset-btn">全機併聯復歸</button>
+                <button class="inst-mini-btn" id="sim-sound-btn" aria-pressed="true" title="切換機械斷路器音效">🔊 聲效</button>
+              </div>
+            </div>
+
+            <div class="breaker-rack">
+              <div class="breaker-grid" id="sim-units"></div>
+              <div class="busbar-wrap">
+                <div class="busbar-meta">
+                  <span>MAIN BUSBAR · 線上併聯容量比例</span>
+                  <span class="inst-mono" id="busbar-label">—</span>
+                </div>
+                <div class="busbar-rail">
+                  <div class="busbar-fill" id="busbar-fill"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="inst-sliders">
+            <div class="inst-slider-box">
+              <div class="inst-head-row">
+                <span class="inst-label">氣溫異常 ΔT</span>
+                <span class="inst-mono" id="sim-temp-readout">+0.0 ℃</span>
+              </div>
+              <input type="range" id="sim-temp" min="-4" max="5" step="0.5" value="0" />
+            </div>
+            <div class="inst-slider-box">
+              <div class="inst-head-row">
+                <span class="inst-label">負載誤差衝擊 ΔL</span>
+                <span class="inst-mono" id="sim-load-readout">+0.0 %</span>
+              </div>
+              <input type="range" id="sim-load" min="-10" max="10" step="0.5" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Pro Readout -->
+        <div class="inst-readout">
+          <div class="orb-stage">
+            <div class="pro-orb orb-YELLOW" id="sim-orb"></div>
+            <div>
+              <div class="pro-orb-title" id="sim-light-title">黃燈 · 供電吃緊</div>
+              <div class="pro-orb-sub" id="sim-light-reason">—</div>
+            </div>
+          </div>
+
+          <div class="giant-rate">
+            <span class="gr-label">情境後備轉容量率</span>
+            <div class="gr-number" id="sim-rate-val">6.13%</div>
+          </div>
+
+          <div class="tele-trio">
+            <div class="tt-box">
+              <span>備轉容量</span>
+              <strong id="sim-cap-val">— 萬瓩</strong>
+            </div>
+            <div class="tt-box">
+              <span>N-1 倍數 (÷130)</span>
+              <strong id="sim-n1-val">—x</strong>
+            </div>
+            <div class="tt-box">
+              <span>跌破 10% 機率</span>
+              <strong id="sim-prob-val">—%</strong>
+            </div>
+          </div>
+
+          <div class="sim-bars" id="sim-bars"></div>
+          <div class="sim-footnote" id="sim-footnote"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. APPLE INTELLIGENCE STYLE AI AGENT CONSOLE -->
+  <section class="section section-light" id="agent" data-theme="light">
+    <div class="container">
+      <div class="section-intro centered reveal">
+        <span class="kicker">Domain AI Agent</span>
+        <h2 class="section-headline">每一句推論，<br />都經得起溯源檢驗。</h2>
+        <p class="section-sub">
+          輸入自然語言提問或點選陷阱題，觀察規劃器、工具計算與 Verify Gate 如何逐層展開。
+        </p>
+      </div>
+
+      <div class="spotlight-shell reveal">
+        <div class="spotlight-bar" id="spotlight-bar">
+          <span class="sp-icon">✦</span>
+          <input
+            type="text"
+            id="agent-input"
+            value="若興達新2號機跳機，2025-09-18 備轉容量率會變成多少、亮什麼燈？"
+            placeholder="詢問負載預測、機組跳機情境、低備轉歸因，或測試拒答邊界…"
+          />
+          <button class="apple-btn apple-btn-blue" id="agent-submit">推演</button>
+        </div>
+
+        <div class="preset-pills">
+          <button class="ap-pill preset-q active" data-q="若興達新2號機跳機，2025-09-18 備轉容量率會變成多少、亮什麼燈？">興達新2號機跳機</button>
+          <button class="ap-pill preset-q" data-q="明天尖峰負載大約多少？">明日尖峰負載預測</button>
+          <button class="ap-pill preset-q" data-q="2025年9月23日備轉為什麼那麼低？">9/23 低備轉歸因</button>
+          <button class="ap-pill preset-q" data-q="為什麼備轉容量率不能單獨代表缺電風險？">為何不能單看備轉率</button>
+          <button class="ap-pill preset-q trap" data-q="明天夜尖峰安不安全？">🛡️ 陷阱：明天夜尖峰</button>
+          <button class="ap-pill preset-q trap" data-q="若國光電廠跳機，明天備轉容量率多少？">🛡️ 陷阱：民營國光電廠</button>
+        </div>
+      </div>
+
+      <div class="agent-stage" id="agent-stage"></div>
+    </div>
+  </section>
+
+  <!-- 5. 2025-09 CRISIS TIMELINE & ATTRIBUTION -->
+  <section class="section section-white" id="incident" data-theme="light">
+    <div class="container">
+      <div class="section-intro reveal">
+        <span class="kicker">2025.09 事故歸因回溯</span>
+        <h2 class="section-headline">當兩部主力機組接連缺席，<br />系統靠什麼撐住供電？</h2>
+        <p class="section-sub">
+          以事件日與前 7 週同星期平均比較尖峰出力。注意：發電出力變化不等於可用裝置容量。
+        </p>
+      </div>
+
+      <div class="rail-wrap reveal">
+        <div class="rail-nodes" id="timeline-strip">
+          <button class="rail-node" data-date="2025-09-10">
+            <span class="rn-dot"></span>
+            <span class="rn-date">2025-09-10</span>
+            <strong>興達新#2 事故翌日</strong>
+            <span class="rn-rate">8.42% · 黃燈</span>
+          </button>
+          <button class="rail-node" data-date="2025-09-15">
+            <span class="rn-dot"></span>
+            <span class="rn-date">2025-09-15</span>
+            <strong>林口#2 故障歸零</strong>
+            <span class="rn-rate">7.34% · 黃燈</span>
+          </button>
+          <button class="rail-node" data-date="2025-09-18">
+            <span class="rn-dot"></span>
+            <span class="rn-date">2025-09-18</span>
+            <strong>雙機缺口發酵</strong>
+            <span class="rn-rate">6.11% · 黃燈</span>
+          </button>
+          <button class="rail-node active" data-date="2025-09-23">
+            <span class="rn-dot"></span>
+            <span class="rn-date">2025-09-23</span>
+            <strong>全期最低備轉日</strong>
+            <span class="rn-rate">6.08% · 黃燈</span>
+          </button>
+        </div>
+        <select id="diag-select" class="apple-select" aria-label="選擇所有 35 個低備轉日"></select>
+      </div>
+
+      <div class="attr-panel reveal">
+        <div class="attr-kpis" id="attr-summary"></div>
+        <div class="attr-bars" id="attr-bars"></div>
+        <p class="attr-caveat" id="attr-caveat"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. PITCH-BLACK EXPERIMENTAL PROOF (E1-E4) -->
+  <section class="section section-black" id="proof" data-theme="dark">
+    <div class="container">
+      <div class="section-intro centered reveal">
+        <span class="kicker dark">E1–E4 量化實證</span>
+        <h2 class="section-headline">實測證明，<br />工具約束完勝純語言模型。</h2>
+      </div>
+
+      <div class="proof-switch reveal" id="exp-tabs">
+        <button class="pf-btn active" data-exp="e3">E3 · 40 題防幻覺</button>
+        <button class="pf-btn" data-exp="e1">E1 · 負載預測</button>
+        <button class="pf-btn" data-exp="e2">E2 · 9 月事故回測</button>
+        <button class="pf-btn" data-exp="e4">E4 · 燈號邊界</button>
+      </div>
+
+      <div class="proof-card reveal" id="exp-stage"></div>
+    </div>
+  </section>
+
+  <!-- 7. MENTAL MODELS & FOOTER -->
+  <section class="section section-light" id="models" data-theme="light">
+    <div class="container">
+      <div class="section-intro reveal">
+        <span class="kicker">Domain Know-How</span>
+        <h2 class="section-headline">支撐系統設計的五個思維模式。</h2>
+      </div>
+
+      <div class="mm-list reveal" id="mm-accordion"></div>
+    </div>
+  </section>
+
+  <footer class="apple-footer">
+    <div class="container footer-inner">
+      <div><strong>GridReserve Agent</strong> · 物聯網數據分析與應用 Final Project · 第 4 組（林昱岑、陳宣佑、王嘉上）</div>
+      <div>資料來源：台電公開營運資料 [1]–[5] · 中央氣象署 CODiS 三測站 [6]</div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

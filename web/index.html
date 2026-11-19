@@ -218,11 +218,31 @@
           </div>
 
           <div class="inst-group">
-            <div class="inst-head-row">
-              <span class="inst-label">選擇跳機／停機機組（含 130 萬瓩新機組）</span>
-              <button class="inst-reset" id="sim-reset-btn">重設機組</button>
+            <div class="switchboard-bar">
+              <div>
+                <span class="inst-label" style="margin-bottom:4px">電廠機組斷路器盤 · 點擊撥動 ON / TRIP</span>
+                <div class="switch-status-line" id="sim-switch-status">併聯 7 / 8 部 · 跳機 −130.0 萬瓩</div>
+              </div>
+              <div class="switchboard-actions">
+                <button class="inst-mini-btn sim-preset-trip" data-units="興達新#2,林口#2" data-date="2025-09-18">2025-09 雙機事故</button>
+                <button class="inst-mini-btn sim-preset-trip" data-units="興達新#2,台中新#1">雙 130 萬考驗</button>
+                <button class="inst-mini-btn accent" id="sim-reset-btn">全機併聯復歸</button>
+                <button class="inst-mini-btn" id="sim-sound-btn" aria-pressed="true" title="切換機械斷路器音效">🔊 聲效</button>
+              </div>
             </div>
-            <div class="inst-unit-grid" id="sim-units"></div>
+
+            <div class="breaker-rack">
+              <div class="breaker-grid" id="sim-units"></div>
+              <div class="busbar-wrap">
+                <div class="busbar-meta">
+                  <span>MAIN BUSBAR · 線上併聯容量比例</span>
+                  <span class="inst-mono" id="busbar-label">—</span>
+                </div>
+                <div class="busbar-rail">
+                  <div class="busbar-fill" id="busbar-fill"></div>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="inst-sliders">

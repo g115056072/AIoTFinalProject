@@ -69,7 +69,7 @@ python -m app.web_server --port 8080
 # 瀏覽器開啟 http://127.0.0.1:8080
 ```
 
-若僅需靜態瀏覽 Demo Website，亦可直接以瀏覽器開啟 `web/index.html`（內建 `web/data.js` 實測資料與前端備援推演引擎，具備完整五大分頁互動功能）。
+若僅需靜態瀏覽 Demo Website，亦可直接以瀏覽器開啟 `web/index.html`（或 `docs/index.html`），內建 `data.js` 實測資料與前端 N-1 斷路器模擬、AI 溯源推演引擎，支援無後端離線運作。
 
 ---
 
@@ -107,3 +107,18 @@ python -m app.web_server --port 8080
 
 ### E4 燈號規則邊界測試
 - 針對 50/90 萬瓩絕對值規則、6%/10% 比率規則與優先權覆蓋共 16 組邊界測試案例，通過率 **100.0% (16/16)**。
+
+---
+
+## 5. GitHub Pages 部署方式
+
+專案已同時備妥 **GitHub Actions 自動部署** 與 **`/docs` 分支靜態部署** 兩種設定：
+
+1. **方式一：GitHub Actions（推薦）**
+   - 推送至 `main` 分支後，`.github/workflows/pages.yml` 會自動將 `web/` 發布至 GitHub Pages。
+   - 請至 GitHub Repo → **Settings → Pages → Source** 選擇 **GitHub Actions**。
+2. **方式二：從 `/docs` 分支資料夾發布**
+   - `docs/` 已同步收錄完整靜態資源（含 `.nojekyll`、`index.html`、`styles.css`、`app.js`、`data.js`）。
+   - 至 **Settings → Pages → Deploy from a branch** 選擇 `main` 與 `/docs` 即可。
+
+> 若另外將 `app/web_server.py` 部署至外部 Python 雲端主機（如 Render / Railway / Fly.io），可在 `index.html` 設定 `window.GRIDRESERVE_API_BASE = "https://your-backend-url"` 以啟用遠端即時 API。

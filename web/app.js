@@ -97,10 +97,15 @@
     return html;
   }
 
+  const API_BASE = typeof window.GRIDRESERVE_API_BASE === "string"
+    ? window.GRIDRESERVE_API_BASE.replace(/\/+$/, "")
+    : "";
+
   async function checkApi() {
     if (window.location.protocol === "file:") return;
+    if (!API_BASE && window.location.hostname.endsWith(".github.io")) return;
     try {
-      const res = await fetch("/api/health");
+      const res = await fetch(`${API_BASE}/api/health`);
       if (res.ok) {
         apiOnline = true;
         document.getElementById("api-badge").classList.add("online");
@@ -379,9 +384,75 @@
   }
 
   /* =========================================================================
-     CHAPTER 3: PITCH-BLACK PRO N-1 SIMULATOR
+     CHAPTER 3: POWER PLANT BREAKER SWITCHBOARD (N-1 SIMULATOR)
      ========================================================================= */
   const simSelected = new Set(["興達新#2"]);
+  const SWITCHBOARD_ORDER = [
+    "興達新#1",
+    "興達新#2",
+    "興達新#3",
+    "台中新#1",
+    "台中新#2",
+    "大潭#8",
+    "核三#2",
+    "林口#2",
+  ];
+  let switchboardUnits = [];
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function playBreakerSound(isTripping) {
+    if (!soundEnabled) return;
+    try {
+      const AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtor) return;
+      if (!audioCtx) audioCtx = new AudioCtor();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = isTripping ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(isTripping ? 155 : 520, now);
+      osc.frequency.exponentialRampToValueAtTime(isTripping ? 48 : 260, now + 0.045);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.06);
+    } catch (_) {}
+  }
+
+  function updateSwitchboardTelemetry() {
+    const totalCount = switchboardUnits.length || 8;
+    const trippedUnits = switchboardUnits.filter((u) => simSelected.has(u.unit_id));
+    const onlineCount = totalCount - trippedUnits.length;
+    const totalCap = switchboardUnits.reduce((a, u) => a + u.capacity_wan_kw, 0);
+    const trippedCap = trippedUnits.reduce((a, u) => a + u.capacity_wan_kw, 0);
+    const onlineCap = totalCap - trippedCap;
+    const onlinePct = totalCap > 0 ? Math.round((onlineCap / totalCap) * 100) : 100;
+
+    const statusEl = document.getElementById("sim-switch-status");
+    if (statusEl) {
+      statusEl.textContent = trippedCap > 0
+        ? `併聯 ${onlineCount} / ${totalCount} 部 · 跳機 −${trippedCap.toFixed(1)} 萬瓩`
+        : `併聯 ${onlineCount} / ${totalCount} 部 · 全機在線供電`;
+    }
+    const barFill = document.getElementById("busbar-fill");
+    const barLabel = document.getElementById("busbar-label");
+    if (barFill) {
+      barFill.style.width = `${onlinePct}%`;
+      barFill.style.background =
+        onlinePct < 70
+          ? "linear-gradient(90deg, #ff453a, #ff9f0a)"
+          : onlinePct < 90
+          ? "linear-gradient(90deg, #ffd60a, #5ac8fa)"
+          : "linear-gradient(90deg, #30d158, #5ac8fa)";
+    }
+    if (barLabel) {
+      barLabel.textContent = `${onlineCap.toFixed(1)} / ${totalCap.toFixed(1)} 萬瓩 (${onlinePct}%)`;
+    }
+  }
 
   function computeScenarioLocal(dateStr, unitIds, tempDelta, loadDeltaPct) {
     const units = (DATA.selectable_units || []).filter((u) => unitIds.includes(u.unit_id));
@@ -506,7 +577,7 @@
     const units = Array.from(simSelected);
     if (apiOnline) {
       try {
-        const res = await fetch("/api/scenario", {
+        const res = await fetch(`${API_BASE}/api/scenario`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ date: dateStr, outage_units: units, temp_delta_c: tempD, load_delta_pct: loadD }),
@@ -523,30 +594,110 @@
 
   function initSimulator() {
     const wrap = document.getElementById("sim-units");
-    const sortedUnits = [...(DATA.selectable_units || [])].sort(
-      (a, b) => Number(b.is_new_unit) - Number(a.is_new_unit) || b.capacity_wan_kw - a.capacity_wan_kw
-    );
-    const list = sortedUnits.slice(0, 12);
+    const allUnits = DATA.selectable_units || [];
+    switchboardUnits = SWITCHBOARD_ORDER
+      .map((id) => allUnits.find((u) => u.unit_id === id))
+      .filter(Boolean);
+    if (!switchboardUnits.length) {
+      switchboardUnits = allUnits.slice(0, 8);
+    }
 
-    wrap.innerHTML = list
-      .map(
-        (u) => `
-        <button class="unit-pill ${simSelected.has(u.unit_id) ? "selected" : ""}" data-id="${esc(u.unit_id)}">
-          <span>${esc(u.unit_id)}</span>
-          <span class="unit-cap">${u.capacity_wan_kw}萬 · ${u.ramp_class}</span>
-        </button>`
-      )
-      .join("");
+    const renderBays = () => {
+      wrap.innerHTML = switchboardUnits
+        .map((u) => {
+          const isTripped = simSelected.has(u.unit_id);
+          return `
+            <button
+              type="button"
+              class="breaker-bay ${isTripped ? "tripped" : ""}"
+              data-id="${esc(u.unit_id)}"
+              aria-pressed="${isTripped ? "true" : "false"}"
+            >
+              <div class="breaker-top">
+                <span class="breaker-led"></span>
+                <span class="breaker-state-tag">${isTripped ? "TRIP" : "ON"}</span>
+              </div>
+              <div class="breaker-slot">
+                <span class="slot-label">ON</span>
+                <div class="breaker-handle"></div>
+                <span class="slot-label">TRIP</span>
+              </div>
+              <div class="breaker-name">${esc(u.unit_id)}</div>
+              <div class="breaker-meta">${u.capacity_wan_kw} 萬 · ${u.ramp_class}</div>
+            </button>`;
+        })
+        .join("");
+      updateSwitchboardTelemetry();
+    };
+
+    const syncBayVisuals = (id) => {
+      const bay = wrap.querySelector(`.breaker-bay[data-id="${CSS.escape(id)}"]`);
+      if (!bay) return;
+      const isTripped = simSelected.has(id);
+      bay.classList.toggle("tripped", isTripped);
+      bay.setAttribute("aria-pressed", isTripped ? "true" : "false");
+      const tag = bay.querySelector(".breaker-state-tag");
+      if (tag) tag.textContent = isTripped ? "TRIP" : "ON";
+    };
+
+    const pulseTelemetryCard = () => {
+      const card = document.querySelector(".inst-readout");
+      if (!card) return;
+      card.classList.remove("flash");
+      void card.offsetWidth;
+      card.classList.add("flash");
+    };
+
+    renderBays();
 
     wrap.addEventListener("click", (e) => {
-      const btn = e.target.closest(".unit-pill");
-      if (!btn) return;
-      const id = btn.dataset.id;
-      if (simSelected.has(id)) simSelected.delete(id);
-      else simSelected.add(id);
-      btn.classList.toggle("selected");
+      const bay = e.target.closest(".breaker-bay");
+      if (!bay) return;
+      const id = bay.dataset.id;
+      const willTrip = !simSelected.has(id);
+      if (willTrip) simSelected.add(id);
+      else simSelected.delete(id);
+      syncBayVisuals(id);
+      updateSwitchboardTelemetry();
+      playBreakerSound(willTrip);
+      pulseTelemetryCard();
       refreshSimulator();
     });
+
+    document.querySelectorAll(".sim-preset-trip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targets = new Set((btn.dataset.units || "").split(",").filter(Boolean));
+        if (btn.dataset.date) {
+          document.getElementById("sim-date").value = btn.dataset.date;
+          document.querySelectorAll(".sim-date-btn").forEach((x) => {
+            x.classList.toggle("active", x.dataset.date === btn.dataset.date);
+          });
+        }
+        simSelected.clear();
+        switchboardUnits.forEach((u) => syncBayVisuals(u.unit_id));
+        const orderedTargets = Array.from(targets);
+        orderedTargets.forEach((id, idx) => {
+          setTimeout(() => {
+            simSelected.add(id);
+            syncBayVisuals(id);
+            updateSwitchboardTelemetry();
+            playBreakerSound(true);
+            pulseTelemetryCard();
+            if (idx === orderedTargets.length - 1) refreshSimulator();
+          }, idx * 120);
+        });
+      });
+    });
+
+    const soundBtn = document.getElementById("sim-sound-btn");
+    if (soundBtn) {
+      soundBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
+        soundBtn.textContent = soundEnabled ? "🔊 聲效" : "🔇 靜音";
+        if (soundEnabled) playBreakerSound(false);
+      });
+    }
 
     document.querySelectorAll(".sim-date-btn").forEach((b) => {
       b.addEventListener("click", () => {
@@ -561,11 +712,26 @@
     document.getElementById("sim-temp").addEventListener("input", refreshSimulator);
     document.getElementById("sim-load").addEventListener("input", refreshSimulator);
     document.getElementById("sim-reset-btn").addEventListener("click", () => {
+      const previouslyTripped = Array.from(simSelected);
       simSelected.clear();
       document.getElementById("sim-temp").value = 0;
       document.getElementById("sim-load").value = 0;
-      wrap.querySelectorAll(".unit-pill").forEach((p) => p.classList.remove("selected"));
-      refreshSimulator();
+      if (previouslyTripped.length === 0) {
+        updateSwitchboardTelemetry();
+        refreshSimulator();
+        return;
+      }
+      previouslyTripped.forEach((id, idx) => {
+        setTimeout(() => {
+          syncBayVisuals(id);
+          updateSwitchboardTelemetry();
+          playBreakerSound(false);
+          if (idx === previouslyTripped.length - 1) {
+            pulseTelemetryCard();
+            refreshSimulator();
+          }
+        }, idx * 90);
+      });
     });
 
     refreshSimulator();
@@ -718,7 +884,7 @@
     let res;
     if (apiOnline) {
       try {
-        const r = await fetch("/api/query", {
+        const r = await fetch(`${API_BASE}/api/query`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ query }),
@@ -791,7 +957,7 @@
 
     if (apiOnline) {
       try {
-        const r = await fetch(`/api/attribution?date=${encodeURIComponent(dateStr)}`);
+        const r = await fetch(`${API_BASE}/api/attribution?date=${encodeURIComponent(dateStr)}`);
         const data = await r.json();
         if (data.status === "ok") {
           renderAttribution(data.diagnosis);
