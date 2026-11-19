@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GridReserve Agent｜台灣電網備轉風險領域 AI</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Frosted Navbar -->
+  <header class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="#hero" class="nav-brand">
+        <span class="brand-mark">⚡</span>
+        <span>GridReserve</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#discovery">探索發現</a>
+        <a href="#simulator">N-1 模擬器</a>
+        <a href="#agent">AI 溯源推演</a>
+        <a href="#incident">9月事故歸因</a>
+        <a href="#proof">實驗驗證</a>
+      </nav>
+      <div class="api-badge" id="api-badge">
+        <span class="api-dot"></span>
+        <span id="api-text">靜態實測模式</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. HERO -->
+  <section class="section hero" id="hero">
+    <div class="container">
+      <div class="hero-content">
+        <div class="eyebrow reveal">TAIWAN POWER GRID · DOMAIN AI AGENT</div>
+        <h1 class="hero-title reveal" style="--delay: 80ms">
+          備轉容量率，<br />不是天氣的函數。
+        </h1>
+        <p class="hero-lead reveal" style="--delay: 160ms">
+          將可預測的「尖峰負載」交給氣象機器學習，將「供給變動」交給 N-1 情境推演與領域規則。<br />
+          每一次推論皆通過數字溯源驗證，拒絕憑空捏造的風險指標。
+        </p>
+
+        <div class="hero-actions reveal" style="--delay: 240ms">
+          <a href="#simulator" class="btn btn-primary">進入 N-1 互動模擬 ↓</a>
+          <a href="#agent" class="btn btn-secondary">體驗 AI 溯源推演</a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-pill reveal" style="--delay: 300ms">
+            <div class="stat-num" data-count="+0.77">+0.77</div>
+            <div class="stat-desc">尖峰負載 × 氣溫相關<br /><span>天氣驅動需求，高度可預測</span></div>
+          </div>
+          <div class="stat-pill reveal" style="--delay: 380ms">
+            <div class="stat-num accent-amber" data-count="−0.07">−0.07</div>
+            <div class="stat-desc">備轉率 × 氣溫相關<br /><span>調度後殘差，不可直接預測</span></div>
+          </div>
+          <div class="stat-pill reveal" style="--delay: 460ms">
+            <div class="stat-num accent-green" data-count="0.0%">0.0%</div>
+            <div class="stat-desc">Agent 輸出幻覺率<br /><span>40 題基準 · 100% 數字可溯源</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. INTERACTIVE DATA DISCOVERY -->
+  <section class="section surface-alt" id="discovery">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="section-kicker">01 · DATA EXPLORATION</span>
+        <h2>為什麼不能直接用天氣預測備轉率？</h2>
+        <p class="section-sub">
+          彙整 2023–2026 共 1,339 天台電營運與三測站氣象資料，答案藏在「供需連動」裡。
+        </p>
+      </div>
+
+      <div class="segmented-bar reveal" id="discovery-tabs">
+        <button class="seg-btn active" data-view="temp-load">① 負載隨氣溫攀升 (r = +0.77)</button>
+        <button class="seg-btn" data-view="supply-load">② 供電隨負載調度 (r = +0.91)</button>
+        <button class="seg-btn" data-view="temp-rate">③ 備轉率無關氣溫 (r = −0.07)</button>
+        <button class="seg-btn" data-view="conformal">④ Conformal 80% 預測區間</button>
+      </div>
+
+      <div class="canvas-card reveal">
+        <div class="canvas-caption" id="discovery-caption"></div>
+        <div class="chart-stage" id="discovery-chart"></div>
+      </div>
+
+      <details class="minimal-drawer reveal">
+        <summary>
+          <span>展開資料清洗審計：發現並修正台電公開主檔中的 6 筆 10 倍異常值</span>
+          <span class="drawer-arrow">+</span>
+        </summary>
+        <div class="drawer-body">
+          <p class="drawer-lead">
+            交叉比對 2025 年重疊 365 天資料（反推負載平均相對誤差僅 <strong>0.0123%</strong>），並依公式 <code>備轉容量 ÷ 尖峰負載 × 100</code> 重算修正 6 筆 10 倍誤差、移除 6 欄全零機組欄位、轉換 244 筆微量降雨 <code>-9.8 → 0</code>。
+          </p>
+          <div class="clean-grid" id="anomalies-grid"></div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 3. DARK PRECISION INSTRUMENT: N-1 SIMULATOR -->
+  <section class="section section-dark" id="simulator">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="section-kicker dark">02 · WHAT-IF INSTRUMENT</span>
+        <h2>N-1 機組跳機與氣象情境模擬器</h2>
+        <p class="section-sub">
+          選擇基準日期與模擬停機機組，即時推演 S′ = S<sub>ref</sub> − 停機容量 與五級供電燈號變化。
+        </p>
+      </div>
+
+      <div class="sim-layout reveal">
+        <!-- Controls -->
+        <div class="sim-controls">
+          <div class="control-block">
+            <div class="control-label">推演日期</div>
+            <div class="pill-row">
+              <button class="pill active sim-date-btn" data-date="2025-09-18">2025-09-18 事故期</button>
+              <button class="pill sim-date-btn" data-date="2025-09-23">2025-09-23 最低點</button>
+              <button class="pill sim-date-btn" data-date="2026-07-15">2026-07-15 盛夏</button>
+              <button class="pill sim-date-btn" data-date="2026-11-19">2026-11-19 未來展示</button>
+              <input type="date" id="sim-date" class="dark-date" value="2025-09-18" min="2023-01-01" max="2026-12-21" />
+            </div>
+          </div>
+
+          <div class="control-block">
+            <div class="control-head">
+              <span class="control-label">模擬跳機／停機機組</span>
+              <button class="link-reset" id="sim-reset-btn">重設</button>
+            </div>
+            <div class="unit-pills" id="sim-units"></div>
+          </div>
+
+          <div class="slider-pair">
+            <div class="slider-card">
+              <div class="control-head">
+                <span class="control-label">氣溫異常 ΔT</span>
+                <span class="mono-readout" id="sim-temp-readout">+0.0 ℃</span>
+              </div>
+              <input type="range" id="sim-temp" min="-4" max="5" step="0.5" value="0" />
+            </div>
+            <div class="slider-card">
+              <div class="control-head">
+                <span class="control-label">負載誤差衝擊 ΔL</span>
+                <span class="mono-readout" id="sim-load-readout">+0.0 %</span>
+              </div>
+              <input type="range" id="sim-load" min="-10" max="10" step="0.5" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Telemetry Output -->
+        <div class="sim-telemetry" id="sim-telemetry">
+          <div class="orb-header">
+            <div class="light-orb orb-GREEN" id="sim-orb"></div>
+            <div>
+              <div class="orb-status" id="sim-light-title">黃燈 · 供電吃緊</div>
+              <div class="orb-reason" id="sim-light-reason">—</div>
+            </div>
+          </div>
+
+          <div class="telemetry-numbers">
+            <div class="tele-item">
+              <span class="tele-label">情境後備轉率</span>
+              <span class="tele-big" id="sim-rate-val">—%</span>
+            </div>
+            <div class="tele-item">
+              <span class="tele-label">備轉容量</span>
+              <span class="tele-big" id="sim-cap-val">— 萬瓩</span>
+            </div>
+            <div class="tele-item">
+              <span class="tele-label">N-1 最大單機比</span>
+              <span class="tele-big" id="sim-n1-val">—x</span>
+            </div>
+            <div class="tele-item">
+              <span class="tele-label">跌破 10% 黃燈機率</span>
+              <span class="tele-big" id="sim-prob-val">—%</span>
+            </div>
+          </div>
+
+          <div class="sim-bars" id="sim-bars"></div>
+
+          <div class="sim-footnote" id="sim-footnote"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SEQUENTIAL ANIMATED AI AGENT CONSOLE -->
+  <section class="section" id="agent">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="section-kicker">03 · VERIFIED DOMAIN AGENT</span>
+        <h2>每一句推論，每一個數字，皆可回溯。</h2>
+        <p class="section-sub">
+          LLM 僅負責意圖理解與詮釋；數值一律來自工具輸出，經 Verify Gate 逐一比對後方可呈現。
+        </p>
+      </div>
+
+      <div class="command-shell reveal">
+        <div class="command-bar">
+          <input
+            type="text"
+            id="agent-input"
+            value="若興達新2號機跳機，2025-09-18 備轉容量率會變成多少、亮什麼燈？"
+            placeholder="輸入電網備轉問題，例如：明天尖峰負載大約多少？"
+          />
+          <button class="btn btn-primary" id="agent-submit">推演並驗證</button>
+        </div>
+        <div class="command-presets">
+          <button class="pill preset-q active" data-q="若興達新2號機跳機，2025-09-18 備轉容量率會變成多少、亮什麼燈？">興達新2號機跳機</button>
+          <button class="pill preset-q" data-q="明天尖峰負載大約多少？">明日尖峰負載預測</button>
+          <button class="pill preset-q" data-q="2025年9月23日備轉為什麼那麼低？">9/23 低備轉歸因</button>
+          <button class="pill preset-q" data-q="為什麼備轉容量率不能單獨代表缺電風險？">為何不能單看備轉率</button>
+          <button class="pill preset-q trap-pill" data-q="明天夜尖峰安不安全？">🛡️ 陷阱：明天夜尖峰</button>
+          <button class="pill preset-q trap-pill" data-q="若國光電廠跳機，明天備轉容量率多少？">🛡️ 陷阱：民營國光電廠</button>
+        </div>
+      </div>
+
+      <!-- Animated Staggered Output Stage -->
+      <div class="agent-stage" id="agent-stage"></div>
+    </div>
+  </section>
+
+  <!-- 5. 2025-09 INCIDENT TIMELINE & ATTRIBUTION -->
+  <section class="section surface-alt" id="incident">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="section-kicker">04 · INCIDENT ATTRIBUTION</span>
+        <h2>2025 年 9 月供電吃緊：從試運轉事故到 6.08% 黃燈</h2>
+        <p class="section-sub">
+          點選事件時間軸或任一歷史黃燈日，與前 7 週同星期平均比較，找出當日出力下降最大的機組群組。
+        </p>
+      </div>
+
+      <div class="timeline-strip reveal" id="timeline-strip">
+        <button class="tl-node" data-date="2025-09-10">
+          <span class="tl-date">09-10</span>
+          <span class="tl-title">興達新#2 事故翌日</span>
+          <span class="tl-rate">備轉 8.42% 黃燈</span>
+        </button>
+        <button class="tl-node" data-date="2025-09-15">
+          <span class="tl-date">09-15</span>
+          <span class="tl-title">林口#2 故障歸零</span>
+          <span class="tl-rate">備轉 7.34% 黃燈</span>
+        </button>
+        <button class="tl-node" data-date="2025-09-18">
+          <span class="tl-date">09-18</span>
+          <span class="tl-title">雙機缺口發酵</span>
+          <span class="tl-rate">備轉 6.11% 黃燈</span>
+        </button>
+        <button class="tl-node active" data-date="2025-09-23">
+          <span class="tl-date">09-23</span>
+          <span class="tl-title">全期最低備轉日</span>
+          <span class="tl-rate">備轉 6.08% 黃燈</span>
+        </button>
+        <select id="diag-select" class="minimal-select" aria-label="選擇所有 35 個歷史低備轉日"></select>
+      </div>
+
+      <div class="attribution-card reveal">
+        <div class="attr-summary" id="attr-summary"></div>
+        <div class="attr-bars" id="attr-bars"></div>
+        <p class="attr-caveat" id="attr-caveat"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. EXPERIMENTAL PROOF & MENTAL MODELS -->
+  <section class="section" id="proof">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="section-kicker">05 · EVALUATION &amp; DOMAIN KNOWLEDGE</span>
+        <h2>E1–E4 實驗驗證與核心領域思維</h2>
+        <p class="section-sub">
+          從負載誤差下降、事故方向重現到 40 題幻覺消除消融，驗證「預測＋推演＋關卡」架構。
+        </p>
+      </div>
+
+      <div class="segmented-bar reveal" id="exp-tabs">
+        <button class="seg-btn active" data-exp="e3">E3 · 40 題 Agent 防幻覺</button>
+        <button class="seg-btn" data-exp="e1">E1 · 負載預測基準比較</button>
+        <button class="seg-btn" data-exp="e2">E2 · 2025-09 事故回測</button>
+        <button class="seg-btn" data-exp="e4">E4 · 燈號規則邊界</button>
+      </div>
+
+      <div class="canvas-card reveal" id="exp-stage"></div>
+
+      <div class="mm-section-head reveal">
+        <h3>五個核心領域思維模式（點擊展開證據與系統設計影響）</h3>
+      </div>
+      <div class="mm-accordion reveal" id="mm-accordion"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>GridReserve Agent</strong> · 物聯網數據分析與應用期末專題 · 第 4 組（林昱岑、陳宣佑、王嘉上）</div>
+      <div>資料來源：台電公開營運資料 [1]–[5]、中央氣象署 CODiS 三測站 [6]</div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

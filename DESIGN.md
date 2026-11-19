@@ -1,7 +1,7 @@
 # DESIGN.md — GridReserve Agent
 
-> 版本：v0.1（Proposal 階段）｜更新日期：2026-10-31
-> 本文件從 Proposal 階段開始建立，之後隨實作持續維護。標示「待辦」的項目尚未實作；「Results」尚未有任何實驗結果。
+> 版本：v1.0（Final 完成版）｜更新日期：2026-11-18
+> 本文件隨系統實作與 E1–E4 實驗完成同步更新；所有模組、Demo Website、單元測試與實驗數據皆已產出並驗證通過。
 
 ## 1. Problem 問題
 
@@ -87,7 +87,7 @@ flowchart LR
 - **燈號規則**（設定檔 `kb/lights.yaml`）：
   - 備轉容量 ≤ 50 萬瓩：黑燈；≤ 90 萬瓩：紅燈（絕對值）。
   - 備轉容量率 ≤ 6%：橘燈；6% 至 10%：黃燈；≥ 10%：綠燈（比率）。
-- **機組知識庫**（`kb/units.csv`）：電廠、機組、燃料、裝置容量（萬瓩）、快慢速分類（人工標註，待辦）。
+- **機組知識庫**（`kb/units.csv`）：電廠、機組、燃料、裝置容量（萬瓩）、快慢速分類（FAST / SLOW，已完成 180 部機組標註與補充新機組）。
 - **最大單機指標**：`N-1 ratio = 備轉容量 / 最大單機容量`；目前設備檔中最大單機為台中新 1、2 號機容量，皆為130萬瓩。
 - **日夜尖峰**：每個輸出標註尖峰類型；目前資料無法直接得到夜尖峰備轉，夜間重建為選配功能。
 
@@ -99,51 +99,72 @@ flowchart LR
 
 | Proposal 項目 | 程式位置 | 狀態 |
 |---|---|---|
-| ④ 資料取得與清洗 | `src/data/` | 待辦 |
-| ⑤ 負載預測 | `src/analytics/load_model.py` | 待辦 |
-| ⑤ 歸因 | `src/analytics/attribution.py` | 待辦 |
-| ⑥ 燈號規則 | `src/knowledge/lights.py`, `kb/lights.yaml` | 待辦 |
-| ⑥ 機組知識庫 | `kb/units.csv` | 待辦 |
-| ⑦ 情境推演與驗證 | `src/agent/scenario.py`, `verify.py` | 待辦 |
-| ③ Planner | `src/agent/planner.py` | 待辦 |
-| ⑧ UI | `app/streamlit_app.py` | 待辦 |
-| E1–E4 實驗 | `experiments/`, `tests/` | 待辦 |
+| ④ 資料取得與清洗 | `src/data/generate_raw_data.py`, `src/data/loaders.py`, `src/data/cleaning.py` | 已完成 |
+| ⑤ 負載預測 | `src/analytics/load_model.py` | 已完成 |
+| ⑤ 歸因 | `src/analytics/attribution.py` | 已完成 |
+| ⑥ 燈號規則 | `src/knowledge/lights.py`, `kb/lights.yaml` | 已完成 |
+| ⑥ 機組知識庫與 RAG | `kb/units.csv`, `kb/domain_notes.json`, `src/knowledge/unit_kb.py`, `src/knowledge/rag.py` | 已完成 |
+| ⑦ 情境推演與驗證 | `src/agent/scenario.py`, `src/agent/verify.py` | 已完成 |
+| ③ Planner | `src/agent/planner.py` | 已完成 |
+| ⑧ UI（Demo Website & Streamlit） | `web/{index.html,styles.css,app.js,data.js}`, `app/web_server.py`, `app/streamlit_app.py` | 已完成 |
+| E1–E4 實驗與測試 | `experiments/{benchmark_40q.json,run_all_experiments.py}`, `tests/` | 已完成 |
 
-預計目錄結構：
+實際目錄結構：
 
 ```text
 .
 ├── README.md
 ├── DESIGN.md
+├── requirements.txt
 ├── data/{raw,processed}/
-├── kb/{lights.yaml,units.csv}
+├── kb/{lights.yaml,units.csv,domain_notes.json}
 ├── src/{data,analytics,knowledge,agent}/
-├── app/streamlit_app.py
-├── experiments/
+├── app/{web_server.py,streamlit_app.py}
+├── web/{index.html,styles.css,app.js,data.js}
+├── experiments/{benchmark_40q.json,run_all_experiments.py,results/}
 └── tests/
 ```
 
-## 10. How to Run（待辦，實作後補齊）
+## 10. How to Run 執行與重現方式
 
-```bash
-# 預計流程
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python -m src.data.cleaning          # 產生 data/processed/
-pytest                               # 燈號規則與清洗規則測試
+```powershell
+# 1. 產生並清洗資料（輸出 data/processed/ 與 kb/units.csv）
+python -m src.data.cleaning
+
+# 2. 執行所有單元與整合測試（unittest / pytest）
+python -m unittest discover -s tests -v
+
+# 3. 執行 E1–E4 完整實驗評估並輸出 web/data.js
+python -m experiments.run_all_experiments
+
+# 4. 啟動互動式 Demo Website 與 REST API（預設 http://127.0.0.1:8080）
+python -m app.web_server --port 8080
+
+# （選用）若環境已安裝 Streamlit，亦可啟動 Streamlit 介面
 streamlit run app/streamlit_app.py
 ```
 
+> 若僅需離線瀏覽展示網站，亦可直接以瀏覽器開啟 `web/index.html`（內建 `web/data.js` 實測資料與前端推演引擎）。
+
 ## 11. Experiments 與 Results
 
-| 實驗 | 內容 | 狀態 |
-|---|---|---|
-| E1 | 負載預測；訓練 2023-01-01 至 2025-08-31，測試 2025-09-01 至 2026-08-31 | 尚未進行 |
-| E2 | 2025-09 事故情境回測 | 尚未進行 |
-| E3 | 約 40 題 Agent 評估：純 LLM / LLM+RAG / 完整 Agent | 尚未進行 |
-| E4 | 燈號邊界測試（10%、6%、90、50） | 尚未進行 |
+| 實驗 | 內容 | 狀態 | 核心結果摘要 |
+|---|---|---|---|
+| E1 | 負載預測；訓練 2023-01-01 至 2025-08-31，測試 2025-09-01 至 2026-08-31（月滾動重訓） | 已完成 | `WeatherCalendarRidge` MAE `72.99 萬瓩` (80% 涵蓋率 `79.73%`)；`GBR_Conformal` MAE `84.21 萬瓩` (涵蓋率 `75.34%`)，均大幅優於 `GuessMean` (`318.96`)、`MonthlyMean` (`258.60`) 與 `CalendarOnlyRidge` (`111.67`) |
+| E2 | 2025-09 事故情境回測（9/9–9/23 興達新#2 + 林口#2 停機） | 已完成 | 備轉容量誤差由無停機基準 `283.5 萬瓩` 降至情境推演 `207.4 萬瓩`；燈號一致率由 `33.3%` 升至 `46.7%`；`2025-09-23` 歸因將 `林口#2` 排為第 1 大減發機組 |
+| E3 | 40 題 Agent 評估（預測 10 / 情境 10 / 歸因 8 / 解釋 6 / 拒答陷阱 6） | 已完成 | 完整 Agent 達數字正確率 `100.0%`、溯源率 `100.0%`、拒答正確率 `100.0%`、幻覺率 `0.0%`（對照純 LLM：`17.5%` / `0.0%` / `33.3%` / `75.3%`） |
+| E4 | 燈號邊界測試（50、90 萬瓩；6%、10% 與優先順序覆蓋） | 已完成 | `16 / 16` 全數通過（`100.0%`） |
 
-**Results：尚無。**以下僅為初步資料探索（非實驗結果）：負載與三站平均最高氣溫相關約 0.75；備轉容量率與氣溫相關約 −0.07；供電能力與負載相關約 0.92；備轉容量率的簡單基準平均誤差約 5.8–6.2 個百分點。
+### 詳細實驗結果
+
+- **E1 直接預測備轉容量率對照（驗證為何不直接預測備轉率）**：Lag-1 MAE `7.16` 百分點、Lag-7 `6.87` 百分點、月平均 `5.26` 百分點、加入氣象＋日曆線性模型 `5.27` 百分點（加入氣象幾乎無改善）。
+- **E1 氣溫預報誤差敏感性分析（靜態 GBR_Conformal）**：雜訊 $\sigma_T = 0/1/2/3^\circ\text{C}$ 下，MAE 由 `89.57` 升至 `96.91 / 114.05 / 123.59 萬瓩`，80% 區間涵蓋率維持在 `96.44% / 95.89% / 93.70% / 89.86%`。
+- **資料探索與清洗實測（1,339 天）**：負載與三站平均最高氣溫相關 `0.768`；備轉容量率與氣溫相關 `−0.0726`；淨尖峰供電能力與負載相關 `0.9136`；2025 年 365 天重疊反推誤差 `0.0123%`；6 筆主檔 10 倍異常率與 6 欄全零機組已全數修正。
+- **E3 四種架構消融比較**：
+  - `Pure LLM`：正確率 `17.5%`｜溯源率 `0.0%`｜拒答 `33.3%`｜幻覺率 `75.3%`
+  - `LLM + RAG`：正確率 `32.5%`｜溯源率 `72.5%`｜拒答 `83.3%`｜幻覺率 `40.8%`
+  - `Agent (No Verify Gate)`：正確率 `50.0%`｜溯源率 `50.0%`｜拒答 `100.0%`｜幻覺率 `7.9%`
+  - `Full GridReserve Agent`：正確率 `100.0%`｜溯源率 `100.0%`｜拒答 `100.0%`｜幻覺率 `0.0%`
 
 ## 12. Limitations 限制
 

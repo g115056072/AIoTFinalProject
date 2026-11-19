@@ -1,0 +1,84 @@
+{
+  "total_merged_days": 1339,
+  "date_range": {
+    "start": "2023-01-01",
+    "end": "2026-08-31"
+  },
+  "near_3y_rows": 1096,
+  "near_3y_light_counts": {
+    "GREEN": 1046,
+    "YELLOW": 50
+  },
+  "past_supply_demand_rows": 608,
+  "past_light_counts": {
+    "GREEN": 573,
+    "YELLOW": 35
+  },
+  "past_min_reserve_date": "2025-09-23",
+  "past_min_reserve_rate_pct": 6.08,
+  "anomalous_reserve_rows_count": 6,
+  "anomalous_reserve_rows": [
+    {
+      "date": "2025-03-29",
+      "raw_reserve_rate_pct": 202.0,
+      "recomputed_reserve_rate_pct": 20.2,
+      "reserve_capacity_wan_kw": 613.6,
+      "peak_load_wan_kw": 3037.8
+    },
+    {
+      "date": "2025-04-27",
+      "raw_reserve_rate_pct": 202.5,
+      "recomputed_reserve_rate_pct": 20.25,
+      "reserve_capacity_wan_kw": 582.1,
+      "peak_load_wan_kw": 2874.4
+    },
+    {
+      "date": "2025-10-20",
+      "raw_reserve_rate_pct": 101.2,
+      "recomputed_reserve_rate_pct": 10.12,
+      "reserve_capacity_wan_kw": 343.3,
+      "peak_load_wan_kw": 3392.4
+    },
+    {
+      "date": "2025-10-25",
+      "raw_reserve_rate_pct": 171.0,
+      "recomputed_reserve_rate_pct": 17.1,
+      "reserve_capacity_wan_kw": 528.8,
+      "peak_load_wan_kw": 3091.5
+    },
+    {
+      "date": "2026-04-05",
+      "raw_reserve_rate_pct": 101.2,
+      "recomputed_reserve_rate_pct": 10.12,
+      "reserve_capacity_wan_kw": 232.8,
+      "peak_load_wan_kw": 2300.0
+    },
+    {
+      "date": "2026-04-17",
+      "raw_reserve_rate_pct": 136.3,
+      "recomputed_reserve_rate_pct": 13.63,
+      "reserve_capacity_wan_kw": 470.6,
+      "peak_load_wan_kw": 3453.9
+    }
+  ],
+  "dropped_all_zero_unit_cols": [
+    "核一#1",
+    "核一#2",
+    "核二#1",
+    "核二#2",
+    "核三#1",
+    "麥寮#2"
+  ],
+  "trace_rain_9_8_converted_count": 244,
+  "overlap_2025_days": 365,
+  "overlap_2025_load_mean_rel_error_pct": 0.0123,
+  "legacy_units_count": 175,
+  "legacy_total_capacity_wan_kw": 2962.96,
+  "six_digit_hydro_comm_dates": 52,
+  "kb_total_units_with_new": 180,
+  "exploratory_correlations": {
+    "load_vs_temp_max_mean3": 0.768,
+    "reserve_rate_vs_temp_max_mean3": -0.0726,
+    "net_supply_vs_peak_load": 0.9136
+  }
+}

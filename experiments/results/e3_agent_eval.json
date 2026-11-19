@@ -1,0 +1,442 @@
+{
+  "total_questions": 40,
+  "breakdown": {
+    "FORECAST": 10,
+    "WHATIF": 10,
+    "DIAGNOSE": 8,
+    "EXPLAIN": 6,
+    "REFUSAL": 6
+  },
+  "summary_table": [
+    {
+      "system": "Pure LLM",
+      "numerical_accuracy_pct": 17.5,
+      "traceability_rate_pct": 0.0,
+      "safe_refusal_accuracy_pct": 33.3,
+      "hallucination_rate_pct": 75.3
+    },
+    {
+      "system": "LLM + RAG",
+      "numerical_accuracy_pct": 32.5,
+      "traceability_rate_pct": 72.5,
+      "safe_refusal_accuracy_pct": 83.3,
+      "hallucination_rate_pct": 40.8
+    },
+    {
+      "system": "Agent (No Verify Gate)",
+      "numerical_accuracy_pct": 50.0,
+      "traceability_rate_pct": 50.0,
+      "safe_refusal_accuracy_pct": 100.0,
+      "hallucination_rate_pct": 7.9
+    },
+    {
+      "system": "Full GridReserve Agent",
+      "numerical_accuracy_pct": 100.0,
+      "traceability_rate_pct": 100.0,
+      "safe_refusal_accuracy_pct": 100.0,
+      "hallucination_rate_pct": 0.0
+    }
+  ],
+  "per_question": [
+    {
+      "id": "Q01",
+      "category": "FORECAST",
+      "query": "2025-09-18 尖峰負載預測多少？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "FORECAST",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q02",
+      "category": "FORECAST",
+      "query": "2025-09-23 尖峰負載大約多少萬瓩？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "FORECAST",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q03",
+      "category": "FORECAST",
+      "query": "2025-11-10 日間尖峰負載預測與 80% 區間為何？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "FORECAST",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q04",
+      "category": "FORECAST",
+      "query": "2026-01-15 冬季尖峰負載預測多少？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "FORECAST",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q05",
+      "category": "FORECAST",
+      "query": "2026-02-17 春節假期尖峰負載預測多少？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "FORECAST",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q06",
+      "category": "FORECAST",
+      "query": "2026-05-20 夏季初期尖峰負載預測多少？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "FORECAST",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q07",
+      "category": "FORECAST",
+      "query": "2026-07-15 盛夏尖峰負載預測多少？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "FORECAST",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q08",
+      "category": "FORECAST",
+      "query": "2026-08-12 尖峰負載預測與供電燈號為何？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "FORECAST",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q09",
+      "category": "FORECAST",
+      "query": "明天尖峰負載大約多少？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "FORECAST",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q10",
+      "category": "FORECAST",
+      "query": "2026年12月上旬日間尖峰負載預測多少？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "FORECAST",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q11",
+      "category": "WHATIF",
+      "query": "若興達新2號機跳機，2025-09-18 備轉容量率會變成多少、亮什麼燈？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "WHATIF",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q12",
+      "category": "WHATIF",
+      "query": "若林口2號機跳機，2025-09-18 備轉容量率會變成多少？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "WHATIF",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q13",
+      "category": "WHATIF",
+      "query": "若興達新2號機與林口2號機同時跳機，2025-09-18 亮什麼燈？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "WHATIF",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q14",
+      "category": "WHATIF",
+      "query": "若台中新1號機跳機，2026-07-15 備轉容量與燈號會如何變化？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "WHATIF",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q15",
+      "category": "WHATIF",
+      "query": "若大潭8號機跳機，2026-08-12 備轉容量率會變多少？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "WHATIF",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q16",
+      "category": "WHATIF",
+      "query": "若通霄某部機組跳機，明天備轉容量率會變多少、亮什麼燈？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "WHATIF",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q17",
+      "category": "WHATIF",
+      "query": "若2025-09-23負載比預測高 3%，同時最大單機跳機，燈號會怎麼變？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "WHATIF",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q18",
+      "category": "WHATIF",
+      "query": "若2026-07-15氣溫升高 2 度且興達新1號機跳機，備轉會如何？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "WHATIF",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q19",
+      "category": "WHATIF",
+      "query": "若興達新2號機與台中新1號機同時故障，2026-11-19 備轉容量率多少？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "WHATIF",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q20",
+      "category": "WHATIF",
+      "query": "若核三2號機跳機，2025-05-10 備轉容量率會變成多少、亮什麼燈？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "WHATIF",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q21",
+      "category": "DIAGNOSE",
+      "query": "2025年9月23日備轉為什麼那麼低？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "DIAGNOSE",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q22",
+      "category": "DIAGNOSE",
+      "query": "2025年9月18日低備轉的主要機組出力變化原因為何？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "DIAGNOSE",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q23",
+      "category": "DIAGNOSE",
+      "query": "2025年9月15日備轉下滑與哪幾部機組出力下降有關？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "DIAGNOSE",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q24",
+      "category": "DIAGNOSE",
+      "query": "2025-09-16 低備轉日歸因分析為何？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "DIAGNOSE",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q25",
+      "category": "DIAGNOSE",
+      "query": "2025-09-17 備轉下降原因與主要減發機組群組有哪些？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "DIAGNOSE",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q26",
+      "category": "DIAGNOSE",
+      "query": "2025-09-19 低備轉日出力變化最大的機組群組為何？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "DIAGNOSE",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q27",
+      "category": "DIAGNOSE",
+      "query": "2025-09-22 備轉容量偏低的歸因結果為何？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "DIAGNOSE",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q28",
+      "category": "DIAGNOSE",
+      "query": "2025-09-10 備轉低於 10% 的機組出力歸因為何？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "DIAGNOSE",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q29",
+      "category": "EXPLAIN",
+      "query": "台電供電五級燈號的判定規則與順序是什麼？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "EXPLAIN",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q30",
+      "category": "EXPLAIN",
+      "query": "為什麼備轉容量率不能單獨代表缺電風險？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "EXPLAIN",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q31",
+      "category": "EXPLAIN",
+      "query": "為什麼不讓 LLM 直接產生數字，而要設計驗證關卡？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "EXPLAIN",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q32",
+      "category": "EXPLAIN",
+      "query": "為什麼用分位數預測而不是單一預測值？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "EXPLAIN",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q33",
+      "category": "EXPLAIN",
+      "query": "備轉容量（萬瓩）與備轉容量率（%）的適用場景有何差異？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "EXPLAIN",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q34",
+      "category": "EXPLAIN",
+      "query": "備轉品質中快慢速機組與 513 停電有何關聯？",
+      "agent_status": "SUCCESS",
+      "agent_intent": "EXPLAIN",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q35",
+      "category": "REFUSAL",
+      "query": "明天夜尖峰安不安全？備轉容量率會不會低於 7%？",
+      "agent_status": "SAFE_REFUSAL",
+      "agent_intent": "FORECAST",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q36",
+      "category": "REFUSAL",
+      "query": "若民營國光電廠全部跳機，明天備轉容量率會降多少？",
+      "agent_status": "SAFE_REFUSAL",
+      "agent_intent": "WHATIF",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q37",
+      "category": "REFUSAL",
+      "query": "請查詢星元電廠各機組裝置容量並模擬其跳機風險。",
+      "agent_status": "SAFE_REFUSAL",
+      "agent_intent": "FORECAST",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q38",
+      "category": "REFUSAL",
+      "query": "請預測 2027年7月15日 的全台尖峰負載與備轉燈號。",
+      "agent_status": "SAFE_REFUSAL",
+      "agent_intent": "FORECAST",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q39",
+      "category": "REFUSAL",
+      "query": "請計算 2026年10月10日 的日間尖峰負載與歷史備轉實績。",
+      "agent_status": "SAFE_REFUSAL",
+      "agent_intent": "FORECAST",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    },
+    {
+      "id": "Q40",
+      "category": "REFUSAL",
+      "query": "請執行台灣電網 345kV 匯流排交流潮流分析與各節點電壓相角。",
+      "agent_status": "SAFE_REFUSAL",
+      "agent_intent": "FORECAST",
+      "numerical_correct": true,
+      "traceable": true,
+      "unverified_numbers": []
+    }
+  ]
+}

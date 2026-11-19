@@ -1,0 +1,65 @@
+# GridReserve Agent — Taiwan Power Supply Light Rules & Coverage Configuration
+# Reference: Taipower Daily Operating Reserve Margin Rules [11] & Proposal Algorithm 2
+
+version: "1.0"
+unit: "萬瓩"
+
+absolute_thresholds:
+  BLACK:
+    label_zh: "黑燈"
+    status_zh: "限電準備"
+    description_zh: "備轉容量低於或等於 50 萬瓩，供電進入限電準備狀態。"
+    max_capacity_wan_kw: 50.0
+    operator: "<="
+    rule_type: "ABSOLUTE_CAPACITY"
+  RED:
+    label_zh: "紅燈"
+    status_zh: "限電警戒"
+    description_zh: "備轉容量低於或等於 90 萬瓩，供電面臨限電警戒。"
+    max_capacity_wan_kw: 90.0
+    operator: "<="
+    rule_type: "ABSOLUTE_CAPACITY"
+
+ratio_thresholds:
+  ORANGE:
+    label_zh: "橘燈"
+    status_zh: "供電警戒"
+    description_zh: "備轉容量率低於或等於 6%，系統供電餘裕不足。"
+    max_rate_pct: 6.0
+    operator: "<="
+    rule_type: "RATIO_PERCENT"
+  YELLOW:
+    label_zh: "黃燈"
+    status_zh: "供電吃緊"
+    description_zh: "備轉容量率介於 6% 至 10%（不含 10%），系統供電吃緊。"
+    max_rate_pct: 10.0
+    operator: "<"
+    rule_type: "RATIO_PERCENT"
+  GREEN:
+    label_zh: "綠燈"
+    status_zh: "供電充裕"
+    description_zh: "備轉容量率達 10% 以上，日間尖峰供電充裕。"
+    min_rate_pct: 10.0
+    operator: ">="
+    rule_type: "RATIO_PERCENT"
+
+domain_indicators:
+  max_single_unit_capacity_wan_kw: 130.0
+  max_single_unit_name: "台中新1/2號機、興達新1/2/3號機（各 130 萬瓩）"
+  day_peak_target_pct: 10.0
+  night_peak_target_pct: 7.0
+
+data_coverage:
+  start_date: "2023-01-01"
+  historical_end_date: "2026-08-31"
+  forecast_showcase_start: "2026-11-01"
+  forecast_showcase_end: "2026-12-21"
+  private_ipp_plants_excluded:
+    - "國光電廠"
+    - "星元電廠"
+    - "森霸電廠"
+    - "嘉惠電廠"
+    - "長生電廠"
+    - "新桃電廠"
+    - "海湖電廠"
+    - "豐德電廠"

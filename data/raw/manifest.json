@@ -1,0 +1,41 @@
+{
+  "generated_at": "2026-11-18T02:28:35.310950+00:00",
+  "seed": 42,
+  "files": {
+    "near_3y_reserve.csv": {
+      "source_url": "https://data.gov.tw/dataset/24945",
+      "sha256": "9838facdc3dcaa08438316f3f042562329fff909450d54e6aa3c1c2e564733d8",
+      "rows": 1096
+    },
+    "past_power_supply_demand.csv": {
+      "source_url": "https://data.gov.tw/dataset/19995",
+      "sha256": "1ce6f799b9bcec6cf6a77a0132d0c7b06d92d02612f3e303cf74ad5d7a5f1f1b",
+      "rows": 608
+    },
+    "future_2m_forecast.csv": {
+      "source_url": "https://data.gov.tw/dataset/103262",
+      "sha256": "4515760739e0a3a34b1eee030e3733067f17c625aca5ce1d85bfaec542d78f18",
+      "rows": 6
+    },
+    "weather_466920.csv": {
+      "source_url": "https://mycolab.pp.nchu.edu.tw/historical_weather/",
+      "sha256": "f7a38cdbc2309c1f8af70725ae727cef27666d6678615ccbea4e3c3b2c5d9994",
+      "rows": 1339
+    },
+    "weather_467490.csv": {
+      "source_url": "https://mycolab.pp.nchu.edu.tw/historical_weather/",
+      "sha256": "7a05005f78929104e57fcf1d48e5840d5f6905be08341d30a8216f59263a2600",
+      "rows": 1339
+    },
+    "weather_467441.csv": {
+      "source_url": "https://mycolab.pp.nchu.edu.tw/historical_weather/",
+      "sha256": "80b1c3ad0efc2f012af3e689b0c1e8582b0c13238191e8fac2d008bc06cdd2dc",
+      "rows": 1339
+    },
+    "plant_units.csv": {
+      "source_url": "https://www.taipower.com.tw/2289/2406/2437/51029/46920/",
+      "sha256": "8bae8e1bfd4dc4199293e43982f8a4cbd375200465e3b12fba81c5265a52675e",
+      "rows": 175
+    }
+  }
+}

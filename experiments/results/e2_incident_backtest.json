@@ -1,0 +1,751 @@
+{
+  "period": "2025-09-09 to 2025-09-23",
+  "days": 15,
+  "baseline_no_outage_mae_wan_kw": 283.5,
+  "scenario_engine_mae_wan_kw": 207.4,
+  "baseline_light_match_rate_pct": 33.3,
+  "scenario_light_match_rate_pct": 46.7,
+  "linkou2_top1_drop_on_0923": true,
+  "daily_comparison": [
+    {
+      "date": "2025-09-09",
+      "outage_units": [
+        "興達新#2"
+      ],
+      "outage_wan_kw": 130.0,
+      "actual_reserve_wan_kw": 997.8,
+      "actual_rate_pct": 27.73,
+      "actual_light": "GREEN",
+      "baseline_no_outage_reserve_wan_kw": 656.0,
+      "baseline_light": "GREEN",
+      "scenario_reserve_wan_kw": 526.0,
+      "scenario_rate_pct": 15.04,
+      "scenario_light": "GREEN",
+      "baseline_abs_err_wan_kw": 341.8,
+      "scenario_abs_err_wan_kw": 471.8,
+      "light_match_scenario": true,
+      "light_match_baseline": true
+    },
+    {
+      "date": "2025-09-10",
+      "outage_units": [
+        "興達新#2"
+      ],
+      "outage_wan_kw": 130.0,
+      "actual_reserve_wan_kw": 311.9,
+      "actual_rate_pct": 8.42,
+      "actual_light": "YELLOW",
+      "baseline_no_outage_reserve_wan_kw": 571.0,
+      "baseline_light": "GREEN",
+      "scenario_reserve_wan_kw": 440.9,
+      "scenario_rate_pct": 12.0,
+      "scenario_light": "GREEN",
+      "baseline_abs_err_wan_kw": 259.1,
+      "scenario_abs_err_wan_kw": 129.1,
+      "light_match_scenario": false,
+      "light_match_baseline": false
+    },
+    {
+      "date": "2025-09-11",
+      "outage_units": [
+        "興達新#2"
+      ],
+      "outage_wan_kw": 130.0,
+      "actual_reserve_wan_kw": 286.2,
+      "actual_rate_pct": 7.95,
+      "actual_light": "YELLOW",
+      "baseline_no_outage_reserve_wan_kw": 498.0,
+      "baseline_light": "GREEN",
+      "scenario_reserve_wan_kw": 368.0,
+      "scenario_rate_pct": 10.33,
+      "scenario_light": "GREEN",
+      "baseline_abs_err_wan_kw": 211.8,
+      "scenario_abs_err_wan_kw": 81.8,
+      "light_match_scenario": false,
+      "light_match_baseline": false
+    },
+    {
+      "date": "2025-09-12",
+      "outage_units": [
+        "興達新#2"
+      ],
+      "outage_wan_kw": 130.0,
+      "actual_reserve_wan_kw": 284.9,
+      "actual_rate_pct": 8.18,
+      "actual_light": "YELLOW",
+      "baseline_no_outage_reserve_wan_kw": 685.5,
+      "baseline_light": "GREEN",
+      "scenario_reserve_wan_kw": 555.5,
+      "scenario_rate_pct": 15.95,
+      "scenario_light": "GREEN",
+      "baseline_abs_err_wan_kw": 400.6,
+      "scenario_abs_err_wan_kw": 270.6,
+      "light_match_scenario": false,
+      "light_match_baseline": false
+    },
+    {
+      "date": "2025-09-13",
+      "outage_units": [
+        "興達新#2"
+      ],
+      "outage_wan_kw": 130.0,
+      "actual_reserve_wan_kw": 418.4,
+      "actual_rate_pct": 13.67,
+      "actual_light": "GREEN",
+      "baseline_no_outage_reserve_wan_kw": 573.7,
+      "baseline_light": "GREEN",
+      "scenario_reserve_wan_kw": 443.7,
+      "scenario_rate_pct": 14.35,
+      "scenario_light": "GREEN",
+      "baseline_abs_err_wan_kw": 155.3,
+      "scenario_abs_err_wan_kw": 25.3,
+      "light_match_scenario": true,
+      "light_match_baseline": true
+    },
+    {
+      "date": "2025-09-14",
+      "outage_units": [
+        "興達新#2"
+      ],
+      "outage_wan_kw": 130.0,
+      "actual_reserve_wan_kw": 732.5,
+      "actual_rate_pct": 23.4,
+      "actual_light": "GREEN",
+      "baseline_no_outage_reserve_wan_kw": 475.8,
+      "baseline_light": "GREEN",
+      "scenario_reserve_wan_kw": 345.8,
+      "scenario_rate_pct": 11.01,
+      "scenario_light": "GREEN",
+      "baseline_abs_err_wan_kw": 256.7,
+      "scenario_abs_err_wan_kw": 386.7,
+      "light_match_scenario": true,
+      "light_match_baseline": true
+    },
+    {
+      "date": "2025-09-15",
+      "outage_units": [
+        "興達新#2",
+        "林口#2"
+      ],
+      "outage_wan_kw": 210.0,
+      "actual_reserve_wan_kw": 255.5,
+      "actual_rate_pct": 7.34,
+      "actual_light": "YELLOW",
+      "baseline_no_outage_reserve_wan_kw": 456.1,
+      "baseline_light": "GREEN",
+      "scenario_reserve_wan_kw": 246.2,
+      "scenario_rate_pct": 6.84,
+      "scenario_light": "YELLOW",
+      "baseline_abs_err_wan_kw": 200.6,
+      "scenario_abs_err_wan_kw": 9.3,
+      "light_match_scenario": true,
+      "light_match_baseline": false
+    },
+    {
+      "date": "2025-09-16",
+      "outage_units": [
+        "興達新#2",
+        "林口#2"
+      ],
+      "outage_wan_kw": 210.0,
+      "actual_reserve_wan_kw": 250.0,
+      "actual_rate_pct": 6.85,
+      "actual_light": "YELLOW",
+      "baseline_no_outage_reserve_wan_kw": 658.8,
+      "baseline_light": "GREEN",
+      "scenario_reserve_wan_kw": 448.8,
+      "scenario_rate_pct": 12.84,
+      "scenario_light": "GREEN",
+      "baseline_abs_err_wan_kw": 408.8,
+      "scenario_abs_err_wan_kw": 198.8,
+      "light_match_scenario": false,
+      "light_match_baseline": false
+    },
+    {
+      "date": "2025-09-17",
+      "outage_units": [
+        "興達新#2",
+        "林口#2"
+      ],
+      "outage_wan_kw": 210.0,
+      "actual_reserve_wan_kw": 244.9,
+      "actual_rate_pct": 6.62,
+      "actual_light": "YELLOW",
+      "baseline_no_outage_reserve_wan_kw": 552.5,
+      "baseline_light": "GREEN",
+      "scenario_reserve_wan_kw": 342.5,
+      "scenario_rate_pct": 9.27,
+      "scenario_light": "YELLOW",
+      "baseline_abs_err_wan_kw": 307.6,
+      "scenario_abs_err_wan_kw": 97.6,
+      "light_match_scenario": true,
+      "light_match_baseline": false
+    },
+    {
+      "date": "2025-09-18",
+      "outage_units": [
+        "興達新#2",
+        "林口#2"
+      ],
+      "outage_wan_kw": 210.0,
+      "actual_reserve_wan_kw": 221.8,
+      "actual_rate_pct": 6.11,
+      "actual_light": "YELLOW",
+      "baseline_no_outage_reserve_wan_kw": 357.0,
+      "baseline_light": "YELLOW",
+      "scenario_reserve_wan_kw": 147.0,
+      "scenario_rate_pct": 3.97,
+      "scenario_light": "ORANGE",
+      "baseline_abs_err_wan_kw": 135.2,
+      "scenario_abs_err_wan_kw": 74.8,
+      "light_match_scenario": false,
+      "light_match_baseline": true
+    },
+    {
+      "date": "2025-09-19",
+      "outage_units": [
+        "興達新#2",
+        "林口#2"
+      ],
+      "outage_wan_kw": 210.0,
+      "actual_reserve_wan_kw": 247.8,
+      "actual_rate_pct": 6.48,
+      "actual_light": "YELLOW",
+      "baseline_no_outage_reserve_wan_kw": 539.6,
+      "baseline_light": "GREEN",
+      "scenario_reserve_wan_kw": 329.6,
+      "scenario_rate_pct": 9.08,
+      "scenario_light": "YELLOW",
+      "baseline_abs_err_wan_kw": 291.8,
+      "scenario_abs_err_wan_kw": 81.8,
+      "light_match_scenario": true,
+      "light_match_baseline": false
+    },
+    {
+      "date": "2025-09-20",
+      "outage_units": [
+        "興達新#2",
+        "林口#2"
+      ],
+      "outage_wan_kw": 210.0,
+      "actual_reserve_wan_kw": 556.6,
+      "actual_rate_pct": 15.71,
+      "actual_light": "GREEN",
+      "baseline_no_outage_reserve_wan_kw": 227.8,
+      "baseline_light": "YELLOW",
+      "scenario_reserve_wan_kw": 17.8,
+      "scenario_rate_pct": 0.52,
+      "scenario_light": "BLACK",
+      "baseline_abs_err_wan_kw": 328.8,
+      "scenario_abs_err_wan_kw": 538.8,
+      "light_match_scenario": false,
+      "light_match_baseline": false
+    },
+    {
+      "date": "2025-09-21",
+      "outage_units": [
+        "興達新#2",
+        "林口#2"
+      ],
+      "outage_wan_kw": 210.0,
+      "actual_reserve_wan_kw": 716.0,
+      "actual_rate_pct": 22.65,
+      "actual_light": "GREEN",
+      "baseline_no_outage_reserve_wan_kw": 424.2,
+      "baseline_light": "GREEN",
+      "scenario_reserve_wan_kw": 214.2,
+      "scenario_rate_pct": 6.71,
+      "scenario_light": "YELLOW",
+      "baseline_abs_err_wan_kw": 291.8,
+      "scenario_abs_err_wan_kw": 501.8,
+      "light_match_scenario": false,
+      "light_match_baseline": true
+    },
+    {
+      "date": "2025-09-22",
+      "outage_units": [
+        "興達新#2",
+        "林口#2"
+      ],
+      "outage_wan_kw": 210.0,
+      "actual_reserve_wan_kw": 226.4,
+      "actual_rate_pct": 6.35,
+      "actual_light": "YELLOW",
+      "baseline_no_outage_reserve_wan_kw": 486.2,
+      "baseline_light": "GREEN",
+      "scenario_reserve_wan_kw": 276.2,
+      "scenario_rate_pct": 7.74,
+      "scenario_light": "YELLOW",
+      "baseline_abs_err_wan_kw": 259.8,
+      "scenario_abs_err_wan_kw": 49.8,
+      "light_match_scenario": true,
+      "light_match_baseline": false
+    },
+    {
+      "date": "2025-09-23",
+      "outage_units": [
+        "興達新#2",
+        "林口#2"
+      ],
+      "outage_wan_kw": 210.0,
+      "actual_reserve_wan_kw": 220.5,
+      "actual_rate_pct": 6.08,
+      "actual_light": "YELLOW",
+      "baseline_no_outage_reserve_wan_kw": 623.3,
+      "baseline_light": "GREEN",
+      "scenario_reserve_wan_kw": 413.3,
+      "scenario_rate_pct": 11.71,
+      "scenario_light": "GREEN",
+      "baseline_abs_err_wan_kw": 402.8,
+      "scenario_abs_err_wan_kw": 192.8,
+      "light_match_scenario": false,
+      "light_match_baseline": false
+    }
+  ],
+  "key_attributions": {
+    "2025-09-18": {
+      "date": "2025-09-18",
+      "weekday": "Thursday",
+      "baseline_window": {
+        "count": 7,
+        "dates": [
+          "2025-07-31",
+          "2025-08-07",
+          "2025-08-14",
+          "2025-08-21",
+          "2025-08-28",
+          "2025-09-04",
+          "2025-09-11"
+        ]
+      },
+      "system_comparison": {
+        "actual_net_supply_wan_kw": 3852.7,
+        "baseline_net_supply_wan_kw": 4030.1,
+        "supply_delta_wan_kw": -177.4,
+        "actual_peak_load_wan_kw": 3630.9,
+        "baseline_peak_load_wan_kw": 3602.3,
+        "load_delta_wan_kw": 28.6,
+        "actual_reserve_capacity_wan_kw": 221.8,
+        "baseline_reserve_capacity_wan_kw": 427.8,
+        "actual_reserve_rate_pct": 6.11,
+        "baseline_reserve_rate_pct": 11.87
+      },
+      "light": {
+        "code": "YELLOW",
+        "label_zh": "黃燈",
+        "status_zh": "供電吃緊",
+        "description_zh": "備轉容量率介於 6% 至 10%（不含 10%），系統供電吃緊。",
+        "rule_type": "RATIO_PERCENT",
+        "reason": "備轉容量 221.80 萬瓩 > 90 萬瓩，且 6% < 備轉容量率 6.11% < 10%",
+        "reserve_capacity_wan_kw": 221.8,
+        "reserve_rate_pct": 6.11,
+        "n1_ratio": 1.71,
+        "max_single_unit_wan_kw": 130.0
+      },
+      "top_drops": [
+        {
+          "unit_group": "林口#2",
+          "actual_wan_kw": 0.0,
+          "baseline_7w_mean_wan_kw": 78.6,
+          "delta_wan_kw": -78.6,
+          "delta_pct": -100.0
+        },
+        {
+          "unit_group": "興達新機組試運轉",
+          "actual_wan_kw": 0.0,
+          "baseline_7w_mean_wan_kw": 51.0,
+          "delta_wan_kw": -51.0,
+          "delta_pct": -100.0
+        },
+        {
+          "unit_group": "興達CC#1~5",
+          "actual_wan_kw": 168.8,
+          "baseline_7w_mean_wan_kw": 205.2,
+          "delta_wan_kw": -36.4,
+          "delta_pct": -17.7
+        },
+        {
+          "unit_group": "太陽能",
+          "actual_wan_kw": 504.6,
+          "baseline_7w_mean_wan_kw": 540.7,
+          "delta_wan_kw": -36.1,
+          "delta_pct": -6.7
+        },
+        {
+          "unit_group": "大潭CC#1~8",
+          "actual_wan_kw": 555.2,
+          "baseline_7w_mean_wan_kw": 583.4,
+          "delta_wan_kw": -28.2,
+          "delta_pct": -4.8
+        }
+      ],
+      "top_gains": [
+        {
+          "unit_group": "其他民營與汽電共生",
+          "actual_wan_kw": 432.2,
+          "baseline_7w_mean_wan_kw": 170.7,
+          "delta_wan_kw": 261.5,
+          "delta_pct": 153.2
+        },
+        {
+          "unit_group": "風力",
+          "actual_wan_kw": 136.1,
+          "baseline_7w_mean_wan_kw": 95.6,
+          "delta_wan_kw": 40.5,
+          "delta_pct": 42.4
+        },
+        {
+          "unit_group": "林口#1",
+          "actual_wan_kw": 78.7,
+          "baseline_7w_mean_wan_kw": 75.3,
+          "delta_wan_kw": 3.4,
+          "delta_pct": 4.5
+        }
+      ],
+      "all_unit_deltas": [
+        {
+          "unit_group": "林口#2",
+          "actual_wan_kw": 0.0,
+          "baseline_7w_mean_wan_kw": 78.6,
+          "delta_wan_kw": -78.6,
+          "delta_pct": -100.0
+        },
+        {
+          "unit_group": "興達新機組試運轉",
+          "actual_wan_kw": 0.0,
+          "baseline_7w_mean_wan_kw": 51.0,
+          "delta_wan_kw": -51.0,
+          "delta_pct": -100.0
+        },
+        {
+          "unit_group": "興達CC#1~5",
+          "actual_wan_kw": 168.8,
+          "baseline_7w_mean_wan_kw": 205.2,
+          "delta_wan_kw": -36.4,
+          "delta_pct": -17.7
+        },
+        {
+          "unit_group": "太陽能",
+          "actual_wan_kw": 504.6,
+          "baseline_7w_mean_wan_kw": 540.7,
+          "delta_wan_kw": -36.1,
+          "delta_pct": -6.7
+        },
+        {
+          "unit_group": "大潭CC#1~8",
+          "actual_wan_kw": 555.2,
+          "baseline_7w_mean_wan_kw": 583.4,
+          "delta_wan_kw": -28.2,
+          "delta_pct": -4.8
+        },
+        {
+          "unit_group": "通霄CC#1~6",
+          "actual_wan_kw": 306.7,
+          "baseline_7w_mean_wan_kw": 333.0,
+          "delta_wan_kw": -26.3,
+          "delta_pct": -7.9
+        },
+        {
+          "unit_group": "麥寮#1及和平#1~2",
+          "actual_wan_kw": 235.7,
+          "baseline_7w_mean_wan_kw": 259.4,
+          "delta_wan_kw": -23.7,
+          "delta_pct": -9.1
+        },
+        {
+          "unit_group": "抽蓄水力",
+          "actual_wan_kw": 158.5,
+          "baseline_7w_mean_wan_kw": 177.5,
+          "delta_wan_kw": -19.0,
+          "delta_pct": -10.7
+        },
+        {
+          "unit_group": "台中#1~10",
+          "actual_wan_kw": 461.7,
+          "baseline_7w_mean_wan_kw": 478.7,
+          "delta_wan_kw": -17.0,
+          "delta_pct": -3.5
+        },
+        {
+          "unit_group": "慣常水力",
+          "actual_wan_kw": 133.2,
+          "baseline_7w_mean_wan_kw": 148.0,
+          "delta_wan_kw": -14.8,
+          "delta_pct": -10.0
+        },
+        {
+          "unit_group": "大林#1~6",
+          "actual_wan_kw": 231.0,
+          "baseline_7w_mean_wan_kw": 241.6,
+          "delta_wan_kw": -10.6,
+          "delta_pct": -4.4
+        },
+        {
+          "unit_group": "核三#2",
+          "actual_wan_kw": 0.0,
+          "baseline_7w_mean_wan_kw": 0.0,
+          "delta_wan_kw": 0.0,
+          "delta_pct": 0.0
+        },
+        {
+          "unit_group": "林口#3",
+          "actual_wan_kw": 77.2,
+          "baseline_7w_mean_wan_kw": 76.8,
+          "delta_wan_kw": 0.4,
+          "delta_pct": 0.5
+        },
+        {
+          "unit_group": "興達#1~4",
+          "actual_wan_kw": 151.3,
+          "baseline_7w_mean_wan_kw": 150.7,
+          "delta_wan_kw": 0.6,
+          "delta_pct": 0.4
+        },
+        {
+          "unit_group": "林口#1",
+          "actual_wan_kw": 78.7,
+          "baseline_7w_mean_wan_kw": 75.3,
+          "delta_wan_kw": 3.4,
+          "delta_pct": 4.5
+        },
+        {
+          "unit_group": "風力",
+          "actual_wan_kw": 136.1,
+          "baseline_7w_mean_wan_kw": 95.6,
+          "delta_wan_kw": 40.5,
+          "delta_pct": 42.4
+        },
+        {
+          "unit_group": "其他民營與汽電共生",
+          "actual_wan_kw": 432.2,
+          "baseline_7w_mean_wan_kw": 170.7,
+          "delta_wan_kw": 261.5,
+          "delta_pct": 153.2
+        }
+      ],
+      "caveat": "注意：歸因分析比較事件日與前 7 週同星期之『尖峰出力變化』；發電出力不等於可用裝置容量，低出力可能源於機組跳機、計畫性歲修或調度減載。"
+    },
+    "2025-09-23": {
+      "date": "2025-09-23",
+      "weekday": "Tuesday",
+      "baseline_window": {
+        "count": 7,
+        "dates": [
+          "2025-08-05",
+          "2025-08-12",
+          "2025-08-19",
+          "2025-08-26",
+          "2025-09-02",
+          "2025-09-09",
+          "2025-09-16"
+        ]
+      },
+      "system_comparison": {
+        "actual_net_supply_wan_kw": 3847.2,
+        "baseline_net_supply_wan_kw": 4096.3,
+        "supply_delta_wan_kw": -249.1,
+        "actual_peak_load_wan_kw": 3626.7,
+        "baseline_peak_load_wan_kw": 3591.5,
+        "load_delta_wan_kw": 35.2,
+        "actual_reserve_capacity_wan_kw": 220.5,
+        "baseline_reserve_capacity_wan_kw": 504.8,
+        "actual_reserve_rate_pct": 6.08,
+        "baseline_reserve_rate_pct": 14.06
+      },
+      "light": {
+        "code": "YELLOW",
+        "label_zh": "黃燈",
+        "status_zh": "供電吃緊",
+        "description_zh": "備轉容量率介於 6% 至 10%（不含 10%），系統供電吃緊。",
+        "rule_type": "RATIO_PERCENT",
+        "reason": "備轉容量 220.50 萬瓩 > 90 萬瓩，且 6% < 備轉容量率 6.08% < 10%",
+        "reserve_capacity_wan_kw": 220.5,
+        "reserve_rate_pct": 6.08,
+        "n1_ratio": 1.7,
+        "max_single_unit_wan_kw": 130.0
+      },
+      "top_drops": [
+        {
+          "unit_group": "林口#2",
+          "actual_wan_kw": 0.0,
+          "baseline_7w_mean_wan_kw": 67.3,
+          "delta_wan_kw": -67.3,
+          "delta_pct": -100.0
+        },
+        {
+          "unit_group": "興達新機組試運轉",
+          "actual_wan_kw": 0.0,
+          "baseline_7w_mean_wan_kw": 44.8,
+          "delta_wan_kw": -44.8,
+          "delta_pct": -100.0
+        },
+        {
+          "unit_group": "興達CC#1~5",
+          "actual_wan_kw": 168.0,
+          "baseline_7w_mean_wan_kw": 204.1,
+          "delta_wan_kw": -36.1,
+          "delta_pct": -17.7
+        },
+        {
+          "unit_group": "大潭CC#1~8",
+          "actual_wan_kw": 543.8,
+          "baseline_7w_mean_wan_kw": 576.8,
+          "delta_wan_kw": -33.0,
+          "delta_pct": -5.7
+        },
+        {
+          "unit_group": "台中#1~10",
+          "actual_wan_kw": 449.0,
+          "baseline_7w_mean_wan_kw": 475.2,
+          "delta_wan_kw": -26.2,
+          "delta_pct": -5.5
+        }
+      ],
+      "top_gains": [
+        {
+          "unit_group": "其他民營與汽電共生",
+          "actual_wan_kw": 443.7,
+          "baseline_7w_mean_wan_kw": 210.2,
+          "delta_wan_kw": 233.5,
+          "delta_pct": 111.1
+        },
+        {
+          "unit_group": "風力",
+          "actual_wan_kw": 118.6,
+          "baseline_7w_mean_wan_kw": 95.4,
+          "delta_wan_kw": 23.2,
+          "delta_pct": 24.3
+        },
+        {
+          "unit_group": "林口#1",
+          "actual_wan_kw": 76.6,
+          "baseline_7w_mean_wan_kw": 76.4,
+          "delta_wan_kw": 0.2,
+          "delta_pct": 0.3
+        }
+      ],
+      "all_unit_deltas": [
+        {
+          "unit_group": "林口#2",
+          "actual_wan_kw": 0.0,
+          "baseline_7w_mean_wan_kw": 67.3,
+          "delta_wan_kw": -67.3,
+          "delta_pct": -100.0
+        },
+        {
+          "unit_group": "興達新機組試運轉",
+          "actual_wan_kw": 0.0,
+          "baseline_7w_mean_wan_kw": 44.8,
+          "delta_wan_kw": -44.8,
+          "delta_pct": -100.0
+        },
+        {
+          "unit_group": "興達CC#1~5",
+          "actual_wan_kw": 168.0,
+          "baseline_7w_mean_wan_kw": 204.1,
+          "delta_wan_kw": -36.1,
+          "delta_pct": -17.7
+        },
+        {
+          "unit_group": "大潭CC#1~8",
+          "actual_wan_kw": 543.8,
+          "baseline_7w_mean_wan_kw": 576.8,
+          "delta_wan_kw": -33.0,
+          "delta_pct": -5.7
+        },
+        {
+          "unit_group": "台中#1~10",
+          "actual_wan_kw": 449.0,
+          "baseline_7w_mean_wan_kw": 475.2,
+          "delta_wan_kw": -26.2,
+          "delta_pct": -5.5
+        },
+        {
+          "unit_group": "太陽能",
+          "actual_wan_kw": 516.8,
+          "baseline_7w_mean_wan_kw": 537.7,
+          "delta_wan_kw": -20.9,
+          "delta_pct": -3.9
+        },
+        {
+          "unit_group": "慣常水力",
+          "actual_wan_kw": 125.8,
+          "baseline_7w_mean_wan_kw": 145.6,
+          "delta_wan_kw": -19.8,
+          "delta_pct": -13.6
+        },
+        {
+          "unit_group": "抽蓄水力",
+          "actual_wan_kw": 160.0,
+          "baseline_7w_mean_wan_kw": 179.1,
+          "delta_wan_kw": -19.1,
+          "delta_pct": -10.6
+        },
+        {
+          "unit_group": "興達#1~4",
+          "actual_wan_kw": 141.3,
+          "baseline_7w_mean_wan_kw": 152.7,
+          "delta_wan_kw": -11.4,
+          "delta_pct": -7.4
+        },
+        {
+          "unit_group": "麥寮#1及和平#1~2",
+          "actual_wan_kw": 248.3,
+          "baseline_7w_mean_wan_kw": 253.2,
+          "delta_wan_kw": -4.9,
+          "delta_pct": -1.9
+        },
+        {
+          "unit_group": "林口#3",
+          "actual_wan_kw": 71.5,
+          "baseline_7w_mean_wan_kw": 76.1,
+          "delta_wan_kw": -4.6,
+          "delta_pct": -6.1
+        },
+        {
+          "unit_group": "大林#1~6",
+          "actual_wan_kw": 236.3,
+          "baseline_7w_mean_wan_kw": 240.4,
+          "delta_wan_kw": -4.1,
+          "delta_pct": -1.7
+        },
+        {
+          "unit_group": "通霄CC#1~6",
+          "actual_wan_kw": 327.0,
+          "baseline_7w_mean_wan_kw": 328.6,
+          "delta_wan_kw": -1.6,
+          "delta_pct": -0.5
+        },
+        {
+          "unit_group": "核三#2",
+          "actual_wan_kw": 0.0,
+          "baseline_7w_mean_wan_kw": 0.0,
+          "delta_wan_kw": 0.0,
+          "delta_pct": 0.0
+        },
+        {
+          "unit_group": "林口#1",
+          "actual_wan_kw": 76.6,
+          "baseline_7w_mean_wan_kw": 76.4,
+          "delta_wan_kw": 0.2,
+          "delta_pct": 0.3
+        },
+        {
+          "unit_group": "風力",
+          "actual_wan_kw": 118.6,
+          "baseline_7w_mean_wan_kw": 95.4,
+          "delta_wan_kw": 23.2,
+          "delta_pct": 24.3
+        },
+        {
+          "unit_group": "其他民營與汽電共生",
+          "actual_wan_kw": 443.7,
+          "baseline_7w_mean_wan_kw": 210.2,
+          "delta_wan_kw": 233.5,
+          "delta_pct": 111.1
+        }
+      ],
+      "caveat": "注意：歸因分析比較事件日與前 7 週同星期之『尖峰出力變化』；發電出力不等於可用裝置容量，低出力可能源於機組跳機、計畫性歲修或調度減載。"
+    }
+  }
+}

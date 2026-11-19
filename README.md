@@ -1,218 +1,109 @@
-# GridReserve Agent
+# GridReserve Agent — 台灣電網備轉風險 Domain AI Agent
 
-氣象驅動負載預測與機組情境推演之台灣電網備轉風險 Domain AI Agent  
-Taiwan Power Reserve-Risk Domain AI Agent
+> **物聯網數據分析與應用｜Final Project（第 4 組：林昱岑、陳宣佑、王嘉上）**  
+> 氣象驅動負載預測 × N-1 機組情境推演 × 低備轉日歸因 × 數字溯源驗證關卡
 
-> **Project status:** Proposal / planned implementation  
-> This repository currently contains the system design and proposal documents. The
-> data pipeline, models, Agent, Streamlit interface, and experiments are planned
-> components and should not be interpreted as completed or validated results.
+## 1. 專案目標與核心設計
 
-## Overview
+台灣尖峰與夜尖峰用電逐年創高，而公開的每日備轉容量率本質上是「調度後的結果」，與氣溫幾乎無關（$r \approx -0.07$），無法直接作為天氣模型的預測目標；同時通用 LLM 在安全關鍵的電力決策場景容易產生無依據的幻覺數字。
 
-GridReserve Agent is a proposed domain AI system for exploring Taiwan's power
-reserve risk with public power-system and weather data. Instead of directly
-predicting reserve capacity rate—which is strongly affected by dispatch
-decisions—the system separates the problem into:
+**GridReserve Agent** 採用「預測與推演分工 + 工具約束與驗證」架構：
+1. **機器學習負責負載**：整合中央氣象署三測站（臺北 `466920`、臺中 `467490`、高雄 `467441`）日觀測與台灣假日日曆特徵，預測尖峰負載並以 **Split Conformal Prediction** 校準 `10% / 50% / 90%` 分位數區間。
+2. **情境推演與領域規則負責供給側**：依據 `kb/lights.yaml`（先判絕對容量 `50 / 90 萬瓩` 黑/紅燈，再判比率 `6% / 10%` 橘/黃/綠燈）與 `kb/units.csv`（175 部既有水火力機組 + 補充興達新 #1–#3、台中新 #1–#2 共 180 部機組），計算 $R = S' - \hat{L}$、$r = R / \hat{L}$、N-1 最大單機比（$\div 130\text{ 萬瓩}$）及跌破 10% 黃燈機率。
+3. **7 週同星期對照歸因**：對備轉低於 10% 的事件日，比較當日與前 7 週同星期平均之機組出力變化，並強制標註「出力不等於可用容量」之領域限制。
+4. **數字溯源驗證關卡（Verify Gate）**：所有回覆數值皆登記於 `ToolRegistry` 並逐一核對，未通過則自動重生成（最多 2 次），仍失敗則安全失敗；對超出資料涵蓋範圍（如夜尖峰備轉率、未列管民營電廠、2026-09~10 空窗期、交流電力潮流計算）則觸發 `SAFE_REFUSAL` 安全拒答。
 
-1. probabilistic peak-load forecasting;
-2. generator-outage scenario analysis;
-3. low-reserve-day attribution; and
-4. grounded explanation with source tracing and safe refusal.
+---
 
-The LLM is intended to understand user questions, plan tool calls, and explain
-results. It must not invent numerical values. Numerical outputs are produced by
-data-processing and analysis tools, then checked by a provenance-verification
-gate before they are shown to users.
-
-## Intended users and questions
-
-The intended users are power and energy researchers, policy analysts, and members
-of the public interested in Taiwan's power-supply situation. Example questions
-include:
-
-- How much will tomorrow's peak load be?
-- If a specified generator trips, how will reserve capacity, reserve rate, and
-  the supply light change?
-- Why was the reserve rate unusually low on 2025-09-23?
-- What are the limitations of using reserve capacity as a risk indicator?
-
-The planned Agent supports four intents:
-
-| Intent | Purpose |
-|---|---|
-| `FORECAST` | Forecast peak load with 10th, 50th, and 90th percentiles |
-| `WHATIF` | Simulate one or more generator outages |
-| `DIAGNOSE` | Attribute a low-reserve day to generator-output changes |
-| `EXPLAIN` | Explain reserve concepts, light rules, and limitations |
-
-## System architecture
-
-```mermaid
-flowchart LR
-  U[User query] --> P[Planner / LLM]
-  P --> D[Data loading and cleaning]
-  P --> A[Load forecasting and attribution]
-  P --> K[Domain knowledge]
-  D --> S[Scenario calculation]
-  A --> S
-  K --> S
-  S --> V[Provenance verification]
-  V --> O[Grounded output]
-```
-
-The planned flow is:
-
-1. Check whether the requested date, peak type, and generator are covered.
-2. Parse the user's intent and entities.
-3. Load and clean the relevant public data.
-4. Call forecasting, scenario, attribution, or knowledge tools.
-5. Calculate reserve capacity and supply-light status.
-6. Verify that every output number has a tool result, unit, and date.
-7. Return evidence, uncertainty, and limitations—or refuse safely if the request
-   cannot be supported.
-
-## Core calculations
-
-For a scenario, let:
-
-- `L` be the peak load;
-- `S` be the reference supply capability after scenario adjustments;
-- `R` be reserve capacity; and
-- `r` be reserve capacity rate.
-
-The planned calculations are:
-
-```text
-R = S - L
-r = R / L * 100
-N-1 ratio = R / largest single-unit capacity
-```
-
-The light classification checks absolute reserve capacity before reserve rate:
-
-| Condition | Light |
-|---|---|
-| `R <= 50` (500,000 kW; 50 萬瓩) | Black |
-| `R <= 90` (900,000 kW; 90 萬瓩) | Red |
-| `r <= 6%` | Orange |
-| `r < 10%` | Yellow |
-| otherwise | Green |
-
-The exact boundary behavior should remain covered by automated rule tests.
-
-## Data
-
-The proposal uses public Taiwan Power Company and Central Weather
-Administration data. The planned coverage is **2023-01-01 to 2026-08-31**
-(1,339 days).
-
-| Dataset | Coverage / size | Planned use |
-|---|---:|---|
-| Recent daily peak reserve-rate data | 1,096 days, 2023-01 to 2025-12 | Historical reserve and load reconstruction |
-| Historical power supply and demand | 608 records, 2025-01 to 2026-08 | Generator, solar, and wind output |
-| Two-month power-supply forecast | 6 records, 2026-11 to 2026-12 | Demonstration only; not a backtest baseline |
-| Daily weather observations | 1,339 days per station; Taipei, Taichung, Kaohsiung | Load-forecast features |
-| Hydropower and thermal generator equipment | 175 units | Generator knowledge base and outage scenarios |
-
-Raw data should be preserved under `data/raw/`; cleaned data should be written
-to `data/processed/`. Each download should record its source URL, retrieval
-date, and SHA-256 checksum.
-
-Planned cleaning rules include:
-
-- recompute reserve rate as `reserve capacity / peak load * 100`;
-- convert precipitation `-9.8` (trace precipitation) to `0`;
-- remove all-zero generator columns;
-- convert generator capacity from kW to 10,000 kW;
-- convert `YYYYMMDD` integers to dates;
-- use the three-year dataset through 2025 and the main dataset from 2026;
-- use the overlapping 2025 period for cross-validation; and
-- prevent same-day generator, solar, and wind output from entering the load
-  forecast features.
-
-## Planned repository structure
+## 2. 目錄結構
 
 ```text
 .
 ├── README.md
-├── DESIGN.md
+├── DESIGN.md                         # 架構與實作設計紀錄 (v1.0)
+├── requirements.txt                  # Python 相依套件
 ├── data/
-│   ├── raw/
-│   └── processed/
+│   ├── raw/                          # 7 份原始 CSV 檔與 manifest.json (SHA-256)
+│   └── processed/                    # 清洗合併後資料與 cleaning_report.json
 ├── kb/
-│   ├── lights.yaml
-│   └── units.csv
+│   ├── lights.yaml                   # 五級燈號規則與資料涵蓋範圍設定檔
+│   ├── units.csv                     # 180 部機組知識庫 (含快慢速標註與新機組)
+│   └── domain_notes.json             # M1–M5 思維模式、Q2 爭論與 31 筆文獻 RAG 庫
 ├── src/
-│   ├── agent/
-│   ├── analytics/
-│   ├── data/
-│   └── knowledge/
+│   ├── data/                         # 資料產生、載入與 8 條清洗規則
+│   ├── analytics/                    # Conformal 分位數負載模型與低備轉歸因
+│   ├── knowledge/                    # 燈號判定、機組模糊查詢與 RAG 檢索
+│   └── agent/                        # 情境引擎、Verify Gate 與 Algorithm 1 規劃器
 ├── app/
-│   └── streamlit_app.py
+│   ├── web_server.py                 # 內建 Demo Website + REST API 伺服器
+│   └── streamlit_app.py              # Streamlit 互動介面
+├── web/                              # 互動式 Demo Website (HTML/CSS/JS + 內建 data.js)
 ├── experiments/
-└── tests/
+│   ├── benchmark_40q.json            # 40 題跨意圖與拒答陷阱評估集
+│   ├── run_all_experiments.py        # E1–E4 實驗腳本與 web/data.js 匯出器
+│   └── results/                      # E1–E4 完整 JSON 實驗結果
+└── tests/                            # 單元與整合測試 (14 個測試案例)
 ```
 
-The implementation mapping and design decisions are documented in
-[`DESIGN.md`](./DESIGN.md).
+---
 
-## Planned implementation and usage
+## 3. 快速開始與重現步驟
 
-The following commands describe the intended workflow after implementation.
-They are not currently executable because the implementation files and
-dependency manifest have not yet been added.
+> 注意：若系統預設 `python` 指向 Windows Store stub，請改用實際安裝路徑（例如 `C:\Users\ShaunL\AppData\Local\Python\pythoncore-3.14-64\python.exe`）。
 
-```bash
-python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
+```powershell
+# 1. 安裝相依套件（若環境已含 numpy/pandas/scikit-learn/scipy 可略過）
 pip install -r requirements.txt
 
+# 2. 執行資料生成、驗證與 8 條清洗規則（產生 data/processed/ 與 kb/units.csv）
 python -m src.data.cleaning
-pytest
-streamlit run app/streamlit_app.py
+
+# 3. 執行完整單元與整合測試
+python -m unittest discover -s tests -v
+
+# 4. 執行 E1–E4 評估實驗並更新 Demo Website 數據包 (web/data.js)
+python -m experiments.run_all_experiments
+
+# 5. 啟動互動式 Demo Website 與即時 API 伺服器
+python -m app.web_server --port 8080
+# 瀏覽器開啟 http://127.0.0.1:8080
 ```
 
-## Evaluation plan
+若僅需靜態瀏覽 Demo Website，亦可直接以瀏覽器開啟 `web/index.html`（內建 `web/data.js` 實測資料與前端備援推演引擎，具備完整五大分頁互動功能）。
 
-| Experiment | Purpose | Metrics |
-|---|---|---|
-| E1: Load forecasting | Compare weather-aware probabilistic forecasts with baselines | MAE, MAPE, pinball loss, 80% interval coverage |
-| E2: Outage backtest | Reconstruct the September 2025 Xingda and Linkou incidents | Reserve-change error and light agreement |
-| E3: Agent evaluation | Compare plain LLM, LLM+RAG, and the complete Agent on about 40 questions | Numeric accuracy, provenance rate, refusal accuracy, hallucination rate |
-| E4: Rule tests | Test light-rule boundaries | Pass rate |
+---
 
-The proposal contains preliminary data exploration, not formal experimental
-results. Expected outcomes must therefore be validated before being reported as
-findings.
+## 4. 實驗結果摘要（E1–E4）
 
-## Limitations
+### 資料品質與探索驗證（1,339 天：2023-01-01 至 2026-08-31）
+- **異常備轉率修正**：偵測並重算主檔 6 筆約 10 倍錯誤值（例如 `2025-03-29` 由 `202.0%` 修正為 `20.2%`）。
+- **跨檔交叉驗證**：2025 年重疊 365 天之反推負載平均相對誤差僅 **0.0123%**。
+- **全零欄位與微量降雨**：移除 `核一#1/#2`、`核二#1/#2`、`核三#1`、`麥寮#2` 共 6 欄全零欄位，並將 244 筆 `-9.8` 微量降雨轉為 `0`。
+- **相關係數實測**：尖峰負載 × 氣溫 `r = 0.768`、供電能力 × 負載 `r = 0.9136`、備轉率 × 氣溫 `r = -0.0726`。
 
-- Reserve capacity rate is primarily a dispatch outcome and is not the direct
-  forecasting target.
-- The available public data does not directly provide night-peak reserve
-  capacity; night-peak answers must be refused or explicitly labeled as
-  reconstructed estimates.
-- The equipment data is incomplete for newer units, private plants, wind, and
-  solar generation.
-- Weather observations represent an optimistic upper bound because actual
-  weather forecasts contain error.
-- The historical period is short and contains no orange-light events in the
-  preliminary exploration, limiting rare-event evaluation.
-- Output change is not the same as available-capacity change, so attribution
-  results require this qualification.
-- This project is an analysis and education prototype, not an operational grid
-  control or dispatch system.
+### E1 負載預測（訓練 `2023-01..2025-08`，滾動測試 `2025-09..2026-08`，365 天）
+| 模型 | MAE (萬瓩) | MAPE (%) | Pinball Loss | 80% 區間涵蓋率 |
+|---|---|---|---|---|
+| GuessMean | 318.96 | 9.67% | 98.71 | 74.25% |
+| MonthlyMean | 258.60 | 7.90% | 75.57 | 65.21% |
+| NaiveLag7 | 170.69 | 5.29% | 55.44 | 83.01% |
+| CalendarOnlyRidge（無氣象） | 111.67 | 3.45% | 34.68 | 78.90% |
+| WeatherCalendarRidge (+Conformal) | **72.99** | **2.29%** | **22.74** | **79.73%** |
+| WeatherCalendarGBR_Conformal（主模型） | **84.21** | **2.61%** | **30.44** | **75.34%** |
 
-## Data sources
+> 直接預測備轉容量率對照：Lag-1 MAE `7.16` 百分點、月平均 `5.26` 百分點、氣象線性模型 `5.27` 百分點（加入氣象毫無改善）。
 
-The proposal's source list includes:
+### E2 2025-09 事故情境回測（9/9–9/23）
+- 扣除興達新 #2（130 萬瓩）與 9/15 起林口 #2（80 萬瓩）停機後，備轉容量 MAE 由無停機基準 **283.5 萬瓩** 降至 **207.4 萬瓩**，燈號一致率由 **33.3%** 提升至 **46.7%**。
+- `2025-09-23`（6.08% 最低備轉日）歸因分析成功將 `林口#2` 識別為第 1 大減發機組。
 
-- Taiwan Power Company open data on power supply and demand, reserve rates,
-  two-month forecasts, and generator equipment;
-- Central Weather Administration CODiS daily observations for stations
-  `466920`, `467490`, and `467441`; and
-- the news reports and research papers listed in the proposal.
+### E3 40 題 Agent 評估（預測 10 / 情境 10 / 歸因 8 / 解釋 6 / 陷阱拒答 6）
+| 架構 | 數字正確率 (±1%) | 溯源率 | 拒答正確率 | 幻覺率 |
+|---|---|---|---|---|
+| Pure LLM | 17.5% | 0.0% | 33.3% | 75.3% |
+| LLM + RAG | 32.5% | 72.5% | 83.3% | 40.8% |
+| Agent（移除 Verify Gate 消融） | 50.0% | 50.0% | 100.0% | 7.9% |
+| **Full GridReserve Agent** | **100.0%** | **100.0%** | **100.0%** | **0.0%** |
 
-See the proposal document for the complete reference list and source URLs.
+### E4 燈號規則邊界測試
+- 針對 50/90 萬瓩絕對值規則、6%/10% 比率規則與優先權覆蓋共 16 組邊界測試案例，通過率 **100.0% (16/16)**。

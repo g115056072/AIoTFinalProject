@@ -1,0 +1,111 @@
+{
+  "mental_models": [
+    {
+      "id": "M1",
+      "title": "備轉是保險，不是越多越好",
+      "meaning": "備轉容量用來換取供電可靠度，但需付出燃料、經濟與環境代價。",
+      "evidence": "專家以買保險類比備轉成本 [14]；興達燃煤機組依環評規定須在備轉率 8% 以下才可啟動 [18]。",
+      "design_impact": "Agent 輸出風險與取捨分析，不輸出「備轉越高越好」的單向結論。",
+      "citations": [14, 18],
+      "tags": ["EXPLAIN", "WHATIF", "GREEN", "YELLOW", "ORANGE"]
+    },
+    {
+      "id": "M2",
+      "title": "備轉的品質比數量重要",
+      "meaning": "可快速起停調度的備轉（水力、氣渦輪）與需數小時升載的慢速備轉（燃煤、重油汽力）在事故時效用截然不同。",
+      "evidence": "2022 年 513 與 517 停電時備轉容量率雖有約 10%，但快速可調度機組僅佔約 2% [14]。",
+      "design_impact": "機組知識庫明確標註燃料與機型並區分 FAST / SLOW 快慢速分類，呈現可用餘裕品質。",
+      "citations": [14],
+      "tags": ["EXPLAIN", "WHATIF", "DIAGNOSE", "YELLOW", "ORANGE", "RED", "BLACK"]
+    },
+    {
+      "id": "M3",
+      "title": "單機事故思維（N-1 準則）",
+      "meaning": "電網必須能承受最大單一機組突然跳機的衝擊而不致限電。",
+      "evidence": "2025 年 9 月興達新 2 號機與林口 2 號機接連事故共減少約 210 萬瓩（約夜尖峰 6%）[10][12]；2017 年 815 停電大潭電廠跳掉約 8% [17]。",
+      "design_impact": "每個備轉結果皆附上 N-1 指標「備轉容量 ÷ 最大單機容量（130 萬瓩）」與跳機推演。",
+      "citations": [10, 12, 17, 18, 31],
+      "tags": ["WHATIF", "DIAGNOSE", "FORECAST", "YELLOW", "ORANGE", "RED", "BLACK", "GREEN"]
+    },
+    {
+      "id": "M4",
+      "title": "尖峰是「何時的尖峰」（日尖峰 vs 夜尖峰）",
+      "meaning": "日尖峰有太陽光電支撐，但太陽光電下山後的夜尖峰（17:00–20:00）僅能靠抽蓄水力與火力機組填補鴨子曲線爬坡。",
+      "evidence": "台電目標為日尖峰 10%、夜尖峰 7% [7][8]；歷年備用容量率自民國 111 年起改以夜間呈現 [4]；2025 夏季夜間備轉曾被預警低至 0.4% [15]。",
+      "design_impact": "每個輸出明確標註「日間尖峰」限制，並在查詢夜尖峰時安全拒答或澄清資料涵蓋範圍。",
+      "citations": [4, 7, 8, 15, 28, 29],
+      "tags": ["FORECAST", "EXPLAIN", "REFUSAL", "GREEN", "YELLOW", "ORANGE"]
+    },
+    {
+      "id": "M5",
+      "title": "預測必須帶不確定度並連結決策",
+      "meaning": "單一點預測（MAE/RMSE）無法支持風險決策，必須給出校準後的分位數區間與跌破燈號門檻之機率。",
+      "evidence": "文獻指出分位數迴歸搭配 Conformal Prediction 可產出校準良好的決策區間 [24]；機率鴨子曲線亦用以量化爬坡風險 [29]。",
+      "design_impact": "負載模型輸出 10% / 50% / 90% 分位數與 Conformal 80% 區間，並估算低於 10%（黃燈）機率。",
+      "citations": [24, 29],
+      "tags": ["FORECAST", "WHATIF", "GREEN", "YELLOW", "ORANGE"]
+    }
+  ],
+  "controversies": [
+    {
+      "id": "Q2-1",
+      "question": "備轉容量率的標準該是 10% 還是更低？",
+      "view_a": "可拆成熱機備轉 6% 加上冷機備轉 4%，降低長期維持高熱機成本 [16]。",
+      "view_b": "6% 不足以承受 815 等級（約 8%）的單一電廠事故，且再生能源占比提高增加波動風險 [17]。",
+      "consensus": "目前台電供電燈號仍以 10%（綠/黃分界）與 6%（黃/橘分界）為正式分級基準 [11]。",
+      "unresolved": "標準是否應隨機組單機大型化與光電占比動態調整。",
+      "citations": [11, 16, 17]
+    },
+    {
+      "id": "Q2-2",
+      "question": "備轉容量的數字是否高估了真正的供電能力？",
+      "view_a": "備轉容量率是台電正式公告指標，燈號分級以此為準 [11]。",
+      "view_b": "官方備轉包含需數小時升載的慢速機組及日間光電，513/517 停電顯示當時 10% 備轉中快速機組僅約 2% [14]。",
+      "consensus": "單一備轉數字無法反映快速調度餘裕，必須同時檢視機組快慢速結構。",
+      "unresolved": "「營運備轉（Operating Reserve）」的即時公開口徑與標準。",
+      "citations": [11, 14]
+    },
+    {
+      "id": "Q2-3",
+      "question": "官方的尖峰與夜尖峰預測是否過於樂觀？",
+      "view_a": "隨著興達新機組與台中新機組陸續商轉，日尖峰 10%、夜尖峰 7% 應可維持 [7][8]。",
+      "view_b": "新機組試運轉事故與設備老化曾使實際備轉自預估 14% 急墜至 3%–4% [9][10][13]。",
+      "consensus": "新機組延遲商轉與突發故障風險真實存在，情境推演須納入試運轉不確定性。",
+      "unresolved": "如何結合長期公開資料量化官方預估偏差（本專題資料涵蓋至 2026-08-31 可作回測）。",
+      "citations": [7, 8, 9, 10, 12, 13, 18, 19]
+    }
+  ],
+  "references": {
+    "1": "台灣電力公司，過去電力供需資訊 (data.gov.tw/dataset/19995)",
+    "2": "台灣電力公司，未來二個月電力供需預測 (data.gov.tw/dataset/103262)",
+    "3": "台灣電力公司，近三年每日尖峰備轉容量率 (data.gov.tw/dataset/24945)",
+    "4": "台灣電力公司，歷年尖峰負載及備用容量率 (data.gov.tw/dataset/8307)",
+    "5": "台灣電力公司，水火力發電廠位置及機組設備 (taipower.com.tw)",
+    "6": "中央氣象署 CODiS 日資料 (466920 臺北, 467490 臺中, 467441 高雄)",
+    "7": "聯合理財網，隨著台灣半導體、AI用電成長 夏季尖峰用電將創新高 (2026-03-09)",
+    "8": "鉅亨網，夏季電力迎大考！台電曾文生：夜尖峰上看3800萬瓩 備轉率7% (2026-04-30)",
+    "9": "Taipei Times, EDITORIAL: Ministry's energy forecast too rosy (2025-10-01)",
+    "10": "中央社，台電：近日事故少210萬瓩 調度緊備機組保夜尖峰供電 (2025-09-16)",
+    "11": "台灣電力公司，今日備轉容量率燈號定義 (taipower.com.tw)",
+    "12": "中時，興達爆炸起火疑因新2號機測試漏氣 11月發電時程恐後延 (2025-09-09)",
+    "13": "公視新聞網，興達電廠災後供電危機？經長龔明鑫：絕不會分區限電 (2025-09-11)",
+    "14": "關鍵評論網，供電吃緊卻亮綠燈？看懂台電「預估」與「實際」的備轉容量差異 (2021-05-28)",
+    "15": "CommonWealth Magazine, Taiwan's looming 2025 power crunch (2023-06-28)",
+    "16": "中央社，台電：今年可穩定供電 下半年備轉容量率達10% (2019-01-08)",
+    "17": "風傳媒，風評：降備轉容量率─蔡政府又要玩數字遊戲？ (2019-01-18)",
+    "18": "新頭殼，興達電廠新機組明年全數上線 未來直供南科拚穩供電 (2025-01-04)",
+    "19": "中時，龍科三期用電 台電評估大潭再建10號機 (2026-05-14)",
+    "20": "GridMind: LLMs-Powered Agents for Power System Analysis and Operations (2025)",
+    "21": "X-GridAgent: An LLM-Powered Agentic AI System for Assisting Power Grid Analysis (2025)",
+    "22": "Semantic Reasoning Meets Numerical Precision: LLM-Powered Multi-Agent System for Power Grid Control (2025)",
+    "23": "Large Language Models for Power System Applications: A Comprehensive Literature Survey (arXiv:2512.13004)",
+    "24": "LLM-Agent-Based Renewable Energy Forecasting Using Edge and IoT Data (arXiv:2605.25141)",
+    "25": "LLMs and Agentic AI Systems for Smart Grids (arXiv:2607.18147)",
+    "26": "Enhancing Direct Netload Forecasting through Functional Data Analysis, 臺大經濟系 (2025-10)",
+    "27": "Week-ahead Daily Peak Load Forecasting Using Hybrid CNN, ScienceDirect (2023)",
+    "28": "Effect of Taiwan's energy policy on unit commitment in 2025, Applied Energy (2020)",
+    "29": "Probabilistic duck curve in high PV penetration power system, arXiv:1909.11711 (2019)",
+    "30": "台灣電力公司，各機組過去發電量（10 分鐘）(data.gov.tw/dataset/37331)",
+    "31": "台灣電力公司，台中電廠新建燃氣機組計畫簡介 (taipower.com.tw)"
+  }
+}
