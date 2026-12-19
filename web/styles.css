@@ -1922,6 +1922,18 @@ code {
   color: #ffffff;
 }
 
+.chat-chip.active {
+  border-color: rgba(173, 182, 255, 0.55);
+  background: rgba(71, 91, 255, 0.18);
+  color: #ffffff;
+}
+
+.chat-chip.trap.active {
+  border-color: rgba(255, 106, 61, 0.65);
+  background: rgba(255, 106, 61, 0.24);
+  color: #ffd3c4;
+}
+
 .chat-chip.trap {
   background: rgba(255, 106, 61, 0.12);
   color: #ffb095;
@@ -1950,11 +1962,26 @@ code {
   font-family: var(--font-body);
   font-size: 15px;
   font-weight: 600;
+  pointer-events: none;
+  user-select: none;
+  caret-color: transparent;
+  cursor: default;
 }
 
 .chat-composer input::placeholder {
   color: rgba(255, 253, 250, 0.42);
   font-weight: 500;
+}
+
+.chat-composer #agent-submit[disabled] {
+  opacity: 0.45;
+  pointer-events: none;
+  cursor: default;
+}
+
+.chat-composer #agent-submit.sending {
+  opacity: 1;
+  transform: scale(0.96);
 }
 
 /* 6C. Quickstart */

@@ -311,9 +311,9 @@
           <h2 class="sec-h2">四項量化實驗實證。</h2>
         </div>
         <div class="proof-switch" id="exp-tabs">
-          <button type="button" class="pf-btn active" data-exp="e3">E3 · 40 題防幻覺</button>
-          <button type="button" class="pf-btn" data-exp="e1">E1 · 負載預測誤差</button>
+          <button type="button" class="pf-btn active" data-exp="e1">E1 · 負載預測誤差</button>
           <button type="button" class="pf-btn" data-exp="e2">E2 · 九月事故回測</button>
+          <button type="button" class="pf-btn" data-exp="e3">E3 · 40 題防幻覺</button>
           <button type="button" class="pf-btn" data-exp="e4">E4 · 燈號邊界規則</button>
         </div>
       </div>
@@ -599,7 +599,7 @@
             <div class="grid-12 split-head">
               <h2 class="col-span-6 sec-h2">用自然語言提問，<br />直接獲得可查證的簡潔解答。</h2>
               <p class="col-start-8 col-span-5 lead-copy">
-                點選常見問題或自行輸入日期與機組名稱。回覆重點化呈現，若需查核算式可於對話氣泡內一鍵展開數字來源。
+                點選下方示範問題，即可觀看助手自動輸入並即時查證回覆；若需查核算式可於對話氣泡內一鍵展開數字來源。
               </p>
             </div>
           </div>
@@ -627,14 +627,17 @@
               <button type="button" class="chat-chip preset-q trap" data-q="若國光電廠跳機，明天備轉容量率多少？">🛡️ 國光電廠跳機測試</button>
             </div>
 
-            <!-- Composer Bar -->
+            <!-- Composer Bar (Display-only: driven by quick-question buttons) -->
             <div class="chat-composer" id="spotlight-bar">
               <input
                 type="text"
                 id="agent-input"
-                placeholder="輸入問題，例如：若林口#2跳機，2025-09-18 備轉率會變多少？"
+                readonly
+                tabindex="-1"
+                aria-readonly="true"
+                placeholder="請點選上方示範問題按鈕開始體驗..."
               />
-              <button type="button" class="btn btn-primary" id="agent-submit">送出</button>
+              <button type="button" class="btn btn-primary" id="agent-submit" disabled tabindex="-1" aria-disabled="true">送出</button>
             </div>
           </div>
         </div>

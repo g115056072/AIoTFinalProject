@@ -1191,6 +1191,7 @@
     const instant = Boolean(options.instant || reduced);
 
     // 1. Optional fast typewriter into input composer when clicking a quick-question chip
+    const submitBtn = document.getElementById("agent-submit");
     if (!instant && options.typeIntoInput && inputEl) {
       inputEl.value = "";
       for (let i = 0; i < query.length; i++) {
@@ -1198,7 +1199,9 @@
         inputEl.value += query[i];
         await sleepMs(16);
       }
-      await sleepMs(120);
+      if (submitBtn) submitBtn.classList.add("sending");
+      await sleepMs(140);
+      if (submitBtn) submitBtn.classList.remove("sending");
       if (seqId !== activeChatSeq) return;
     }
     if (inputEl) inputEl.value = "";
@@ -1236,14 +1239,12 @@
   }
 
   function initAgentAndQuickstart() {
-    document.getElementById("agent-submit").addEventListener("click", () => {
-      submitAgentQuery(document.getElementById("agent-input").value, { typeIntoInput: false });
-    });
-    document.getElementById("agent-input").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") submitAgentQuery(e.target.value, { typeIntoInput: false });
-    });
-    document.querySelectorAll(".preset-q").forEach((btn) => {
-      btn.addEventListener("click", () => submitAgentQuery(btn.dataset.q, { typeIntoInput: true }));
+    const presetBtns = document.querySelectorAll(".preset-q");
+    presetBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        presetBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        submitAgentQuery(btn.dataset.q, { typeIntoInput: true });
+      });
     });
     const clearBtn = document.getElementById("chat-clear-btn");
     if (clearBtn) {
@@ -1251,6 +1252,10 @@
         activeChatSeq++;
         const st = document.getElementById("agent-stage");
         if (st) st.innerHTML = "";
+        const inp = document.getElementById("agent-input");
+        if (inp) inp.value = "";
+        const sub = document.getElementById("agent-submit");
+        if (sub) sub.classList.remove("sending");
       });
     }
     // Seed 1 clean welcome turn instantly on load
@@ -1354,7 +1359,7 @@
         renderExperiment(b.dataset.exp);
       });
     });
-    renderExperiment("e3");
+    renderExperiment("e1");
 
     const mms = (DATA.domain_notes && DATA.domain_notes.mental_models) || [];
     const acc = document.getElementById("mm-accordion");
