@@ -1,0 +1,135 @@
+{
+  "total_cases": 16,
+  "passed_cases": 16,
+  "pass_rate_pct": 100.0,
+  "cases": [
+    {
+      "R_cap_wan_kw": 49.9,
+      "r_pct": 1.5,
+      "expected": "BLACK",
+      "actual": "BLACK",
+      "passed": true,
+      "description": "R_cap < 50 -> BLACK"
+    },
+    {
+      "R_cap_wan_kw": 50.0,
+      "r_pct": 2.0,
+      "expected": "BLACK",
+      "actual": "BLACK",
+      "passed": true,
+      "description": "R_cap == 50 boundary -> BLACK"
+    },
+    {
+      "R_cap_wan_kw": 50.0,
+      "r_pct": 12.0,
+      "expected": "BLACK",
+      "actual": "BLACK",
+      "passed": true,
+      "description": "R_cap == 50 overrides r >= 10% -> BLACK"
+    },
+    {
+      "R_cap_wan_kw": 50.1,
+      "r_pct": 1.8,
+      "expected": "RED",
+      "actual": "RED",
+      "passed": true,
+      "description": "R_cap > 50 and <= 90 -> RED"
+    },
+    {
+      "R_cap_wan_kw": 85.0,
+      "r_pct": 2.4,
+      "expected": "RED",
+      "actual": "RED",
+      "passed": true,
+      "description": "Proposal example R=85, r=2.4% -> RED"
+    },
+    {
+      "R_cap_wan_kw": 90.0,
+      "r_pct": 3.0,
+      "expected": "RED",
+      "actual": "RED",
+      "passed": true,
+      "description": "R_cap == 90 boundary -> RED"
+    },
+    {
+      "R_cap_wan_kw": 90.0,
+      "r_pct": 11.5,
+      "expected": "RED",
+      "actual": "RED",
+      "passed": true,
+      "description": "R_cap == 90 overrides r >= 10% -> RED"
+    },
+    {
+      "R_cap_wan_kw": 90.1,
+      "r_pct": 2.5,
+      "expected": "ORANGE",
+      "actual": "ORANGE",
+      "passed": true,
+      "description": "R_cap > 90 and r <= 6% -> ORANGE"
+    },
+    {
+      "R_cap_wan_kw": 150.0,
+      "r_pct": 5.99,
+      "expected": "ORANGE",
+      "actual": "ORANGE",
+      "passed": true,
+      "description": "r < 6% -> ORANGE"
+    },
+    {
+      "R_cap_wan_kw": 180.0,
+      "r_pct": 6.0,
+      "expected": "ORANGE",
+      "actual": "ORANGE",
+      "passed": true,
+      "description": "r == 6.00% boundary -> ORANGE"
+    },
+    {
+      "R_cap_wan_kw": 185.0,
+      "r_pct": 6.01,
+      "expected": "YELLOW",
+      "actual": "YELLOW",
+      "passed": true,
+      "description": "r > 6.00% and < 10% -> YELLOW"
+    },
+    {
+      "R_cap_wan_kw": 234.4,
+      "r_pct": 6.08,
+      "expected": "YELLOW",
+      "actual": "YELLOW",
+      "passed": true,
+      "description": "2025-09-23 historical min 6.08% -> YELLOW"
+    },
+    {
+      "R_cap_wan_kw": 320.0,
+      "r_pct": 9.99,
+      "expected": "YELLOW",
+      "actual": "YELLOW",
+      "passed": true,
+      "description": "r == 9.99% upper boundary -> YELLOW"
+    },
+    {
+      "R_cap_wan_kw": 350.0,
+      "r_pct": 10.0,
+      "expected": "GREEN",
+      "actual": "GREEN",
+      "passed": true,
+      "description": "r == 10.00% boundary -> GREEN"
+    },
+    {
+      "R_cap_wan_kw": 355.0,
+      "r_pct": 10.01,
+      "expected": "GREEN",
+      "actual": "GREEN",
+      "passed": true,
+      "description": "r > 10.00% -> GREEN"
+    },
+    {
+      "R_cap_wan_kw": 520.0,
+      "r_pct": 15.2,
+      "expected": "GREEN",
+      "actual": "GREEN",
+      "passed": true,
+      "description": "Normal green day -> GREEN"
+    }
+  ]
+}

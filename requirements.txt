@@ -1,0 +1,10 @@
+numpy>=2.0.0
+pandas>=2.2.0
+scikit-learn>=1.5.0
+scipy>=1.13.0
+matplotlib>=3.9.0
+tornado>=6.4.0
+# Optional (stdlib fallbacks included in codebase):
+# pyyaml>=6.0
+# streamlit>=1.38.0
+# pytest>=8.0

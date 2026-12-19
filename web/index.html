@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-view-mode="human">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GridReserve — 台灣電網備轉風險 Domain AI</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23101010'/%3E%3Crect x='6' y='6' width='9' height='9' rx='1.5' fill='%23475BFF'/%3E%3Crect x='17' y='6' width='9' height='9' rx='1.5' fill='%23FFFDFA' fill-opacity='0.28'/%3E%3Crect x='6' y='17' width='9' height='9' rx='1.5' fill='%23FFFDFA' fill-opacity='0.28'/%3E%3Crect x='17' y='17' width='9' height='9' rx='1.5' fill='%23FF6A3D'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Scroll Progress Hairline -->
+  <div class="scroll-progress" id="scroll-progress"></div>
+
+  <!-- 0. FLOATING GLASSMORPHIC HEADER (Search icon removed) -->
+  <div class="nav-shell">
+    <header class="glass-nav nav--dark" id="navbar">
+      <a href="#hero" class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+            <rect x="2" y="2" width="8.5" height="8.5" rx="1.5" fill="#475BFF" />
+            <rect x="13.5" y="2" width="8.5" height="8.5" rx="1.5" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.3" />
+            <rect x="2" y="13.5" width="8.5" height="8.5" rx="1.5" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.3" />
+            <rect x="13.5" y="13.5" width="8.5" height="8.5" rx="1.5" fill="#FF6A3D" />
+          </svg>
+        </span>
+        <span class="brand-word">gridreserve</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#highlights">系統架構</a>
+        <a href="#discovery">實證數據</a>
+        <a href="#proof">實驗驗證</a>
+        <a href="#simulator">台灣電廠推演</a>
+        <a href="#agent">AI 對話助手</a>
+        <a href="#incident">九月事故</a>
+      </nav>
+
+      <div class="nav-right">
+        <div class="btn btn-outline btn-nav api-pill" id="api-badge" title="Runtime connection mode">
+          <span class="api-dot"></span>
+          <span id="api-text">OFFLINE DATA</span>
+        </div>
+        <a href="#simulator" class="btn btn-primary btn-nav">啟動 N-1 模擬</a>
+        <button type="button" class="icon-btn nav-burger" id="nav-burger" aria-expanded="false" aria-label="Toggle menu">
+          <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M2 5h14M2 9h14M2 13h14" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile/Tablet Animated Drawer -->
+    <div class="nav-drawer" id="nav-drawer" aria-hidden="true">
+      <a href="#highlights">系統架構</a>
+      <a href="#discovery">實證數據</a>
+      <a href="#proof">實驗驗證</a>
+      <a href="#simulator">台灣電廠推演</a>
+      <a href="#agent">AI 對話助手</a>
+      <a href="#incident">九月事故</a>
+    </div>
+  </div>
+
+  <!-- 1. DARK ASYMMETRIC HERO BAND WITH DOT-MATRIX TAIWAN MAP & REAL POWER STATIONS -->
+  <section class="sheet-hero theme-dark" id="hero" data-theme="dark">
+    <canvas class="hero-map-canvas" id="hero-taiwan-canvas" aria-hidden="true"></canvas>
+
+    <!-- Floating Power Station Callout Chips positioned around the Taiwan Dot-Matrix Map -->
+    <div class="hero-nodes" id="hero-nodes" aria-hidden="true">
+      <div class="hero-node st-linkou" data-depth="0.9"><span class="node-dot green"></span>林口#2 · 80萬瓩</div>
+      <div class="hero-node st-datan" data-depth="1.1"><span class="node-dot indigo"></span>大潭#8 · 112萬瓩</div>
+      <div class="hero-node st-taichung" data-depth="1.2"><span class="node-dot indigo"></span>台中新#1 · 130萬瓩</div>
+      <div class="hero-node st-hsinta1" data-depth="1.0"><span class="node-dot orange"></span>興達新#1 · 130萬瓩</div>
+      <div class="hero-node st-hsinta2" data-depth="1.3"><span class="node-dot orange"></span>興達新#2 · 130萬瓩</div>
+      <div class="hero-node st-maanshan" data-depth="0.8"><span class="node-dot green"></span>核三#2 · 95萬瓩</div>
+    </div>
+
+    <div class="container hero-inner">
+      <div class="grid-12 hero-foreground">
+        <!-- Left (Cols 1-7) -->
+        <div class="col-span-7 hero-left reveal">
+          <a href="#incident" class="announce-badge">
+            <span class="badge-new">LIVE DATA</span>
+            <span class="badge-copy">2023–2026 台電營運 × 中央氣象署 1,339 天實測 · 2025-09 事故回溯</span>
+            <span class="badge-ext" aria-hidden="true">↗</span>
+          </a>
+
+          <h1 class="hero-h1">
+            備轉容量率，不是天氣的函數。
+            <span class="hero-h1-soft">氣象預測尖峰負載，地圖模擬機組跳機。</span>
+          </h1>
+        </div>
+
+        <!-- Right (Cols 9-12) -->
+        <div class="col-start-9 col-span-4 hero-right reveal" style="--delay: 110ms">
+          <p class="hero-lead">
+            台灣電網每日備轉率是排程調度後的結果，與最高氣溫相關僅 −0.07。我們將可學習的負載交給機器學習，將停機缺口交給台灣電廠 N-1 推演，讓每個回答數字都經由工具查證。
+          </p>
+          <div class="btn-row">
+            <a href="#simulator" class="btn btn-primary">啟動台灣電廠推演</a>
+            <a href="#agent" class="btn btn-outline">開啟 AI 對話助手</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom 5-Column Meaningful Grid Facts Strip (preserves cross-fade cycle) -->
+      <div class="hero-logo-strip reveal" style="--delay: 180ms" id="hero-logo-strip">
+        <div class="logo-cell">
+          <span class="logo-title">1,339 天實測</span>
+          <span class="logo-sub" data-alt="6 筆 10 倍異常已修正">2023.01 – 2026.08 台電×氣象</span>
+        </div>
+        <div class="logo-cell">
+          <span class="logo-title">r = +0.77</span>
+          <span class="logo-sub" data-alt="備轉率×氣溫僅 r = −0.07">最高氣溫與尖峰負載高度相關</span>
+        </div>
+        <div class="logo-cell">
+          <span class="logo-title">180 部機組</span>
+          <span class="logo-sub" data-alt="含興達新與台中新各 130 萬瓩">完整納管水火力與新燃氣設備</span>
+        </div>
+        <div class="logo-cell">
+          <span class="logo-title">最低 6.08%</span>
+          <span class="logo-sub" data-alt="全期共 35 天低於 10% 黃燈">2025-09-23 雙機事故極值</span>
+        </div>
+        <div class="logo-cell">
+          <span class="logo-title">72.99 萬瓩</span>
+          <span class="logo-sub" data-alt="80% 預測區間實測涵蓋 79.7%">Conformal 滾動負載平均誤差</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. THREE-PILLAR VALUE GRID (UNCHANGED per user request #5) -->
+  <section class="section theme-light bg-zero" id="highlights" data-theme="light">
+    <div class="container">
+      <div class="reveal">
+        <span class="eyebrow-boxed">ARCHITECTURE · 01</span>
+        <div class="grid-12 split-head">
+          <h2 class="col-span-6 sec-h2">從真實台電營運資料中，重構三層零幻覺防線。</h2>
+          <p class="col-start-8 col-span-5 lead-copy">
+            摒棄黑盒直猜備轉率。將資料清洗、機組知識庫與雙邏輯燈號各自封裝為確定性工具，所有數值皆註冊於 ToolRegistry 後才交由語言層詮釋。
+          </p>
+        </div>
+      </div>
+
+      <div class="pillar-grid">
+        <!-- Pillar 1: 6 Anomalies Rule 1 -->
+        <article class="pillar-card reveal">
+          <div class="pillar-visual">
+            <div class="schematic-box">
+              <div class="sch-bar">
+                <span class="sch-mono">ETL // RULE_01_PATCH</span>
+                <span class="pill-sem light-scope">0.0123% MRE</span>
+              </div>
+              <div class="anomaly-strip" id="bento-anomalies"></div>
+              <div class="anomaly-preview" id="bento-anomaly-preview"></div>
+            </div>
+          </div>
+          <div class="pillar-body">
+            <h3 class="card-h3">自動修復 6 筆 10× 異常備轉率</h3>
+            <p class="body-copy">
+              透過 2025 年 365 天重疊資料交叉比對，自動偵測台電公開主檔中誤乘 10 倍的異常備轉率，並依「備轉容量 ÷ 尖峰負載」精確重算。
+            </p>
+            <a href="#discovery" class="arrow-link">INSPECT TELEMETRY <span class="arr" aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <!-- Pillar 2: 180 Units KB -->
+        <article class="pillar-card reveal" style="--delay: 80ms">
+          <div class="pillar-visual">
+            <div class="schematic-box">
+              <div class="sch-bar">
+                <span class="sch-mono">KB // UNITS.CSV</span>
+                <span class="pill-sem light-ok">180 UNITS</span>
+              </div>
+              <div class="bento-kb-visual" id="bento-kb-visual"></div>
+              <div class="sch-unit-tags">
+                <span>興達新#1 <b>130萬</b></span>
+                <span>興達新#2 <b>130萬</b></span>
+                <span>興達新#3 <b>130萬</b></span>
+                <span>台中新#1 <b>130萬</b></span>
+                <span>台中新#2 <b>130萬</b></span>
+              </div>
+            </div>
+          </div>
+          <div class="pillar-body">
+            <h3 class="card-h3">180 部水火力機組結構化知識庫</h3>
+            <p class="body-copy">
+              彙整 175 部既有水火力機組（2,963 萬瓩）並補強 5 部 130 萬瓩新燃氣機組，標註 <code>FAST</code> / <code>SLOW</code> 起停特性支援 N-1 推演。
+            </p>
+            <a href="#simulator" class="arrow-link">OPEN SWITCHBOARD <span class="arr" aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <!-- Pillar 3: Algorithm 2 & Verify Gate -->
+        <article class="pillar-card reveal" style="--delay: 140ms">
+          <div class="pillar-visual">
+            <div class="schematic-box">
+              <div class="sch-bar">
+                <span class="sch-mono">ALGO_02 // DUAL_LOGIC</span>
+                <span class="pill-sem light-ok">VERIFY GATE</span>
+              </div>
+              <div class="five-orbs" id="bento-orbs"></div>
+              <div class="orb-rule-readout" id="bento-orb-rule"></div>
+              <div class="sch-guard-row">
+                <span><code>ToolRegistry</code> LOCK</span>
+                <span><code>SAFE_REFUSAL</code></span>
+              </div>
+            </div>
+          </div>
+          <div class="pillar-body">
+            <h3 class="card-h3">先判絕對容量，再判備轉比率</h3>
+            <p class="body-copy">
+              嚴格實作黑燈 ≤50、紅燈 ≤90 萬瓩優先覆蓋規則；若回覆出現未註冊數字自動重生成，面對夜尖峰或未列管民營電廠直接安全拒答。
+            </p>
+            <a href="#agent" class="arrow-link">TEST VERIFY GATE <span class="arr" aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. STICKY SCROLL-STORYTELLING: HIGH-CONTRAST LIGHT SINGLE-CHART STAGE -->
+  <section class="section theme-light bg-canvas" id="discovery" data-theme="light">
+    <div class="container">
+      <div class="reveal" style="margin-bottom: 44px;">
+        <span class="eyebrow-boxed">EMPIRICAL TELEMETRY · 1,339 DAYS</span>
+        <div class="grid-12 split-head" style="margin-bottom: 0;">
+          <h2 class="col-span-6 sec-h2">為何預測尖峰負載，<br />而非直接猜備轉率？</h2>
+          <p class="col-start-8 col-span-5 lead-copy">
+            往下捲動左側四個實證步驟，右側圖表將自動切換為對應的亮底高對比檢視，清晰呈現台灣電網供需連動關係。
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-12 discovery-split">
+        <!-- Left Scrolling Steps (generous vertical rhythm so scroll naturally triggers 01 -> 02 -> 03 -> 04) -->
+        <div class="col-span-5 discovery-steps" id="story-steps">
+          <article class="disc-step active" data-view="temp-load">
+            <div class="disc-step-head">
+              <span class="disc-num">01</span>
+              <span class="pill-sem light-scope">r = +0.77</span>
+            </div>
+            <h3>氣溫推升尖峰負載</h3>
+            <p class="body-copy">
+              冷氣與工業散熱負荷隨夏季高溫非線性攀升，台北、台中、高雄三測站平均最高氣溫與尖峰負載呈高度正相關（<strong>r = +0.77</strong>），是極佳的機器學習預測訊號。
+            </p>
+          </article>
+
+          <article class="disc-step" data-view="supply-load">
+            <div class="disc-step-head">
+              <span class="disc-num">02</span>
+              <span class="pill-sem light-scope">r = +0.91</span>
+            </div>
+            <h3>供電能力隨負載連動調度</h3>
+            <p class="body-copy">
+              台電每日依預測負載安排機組併聯與歲修排程，使淨尖峰供電能力與負載相關高達 <strong>r = +0.91</strong>。供電側屬於人為調度決策，並非自然隨機變數。
+            </p>
+          </article>
+
+          <article class="disc-step" data-view="temp-rate">
+            <div class="disc-step-head">
+              <span class="disc-num">03</span>
+              <span class="pill-sem light-warn">r = −0.07</span>
+            </div>
+            <h3>備轉率淪為調度殘差</h3>
+            <p class="body-copy">
+              當供電能力隨負載上下移動，兩者相減後的備轉容量率幾乎與氣溫無關（<strong>r = −0.07</strong>）。直接訓練備轉率回歸模型，誤差高達 5.27 個百分點。
+            </p>
+          </article>
+
+          <article class="disc-step" data-view="conformal">
+            <div class="disc-step-head">
+              <span class="disc-num">04</span>
+              <span class="pill-sem light-ok">MAE 72.99 萬瓩</span>
+            </div>
+            <h3>Conformal 分位數負載區間</h3>
+            <p class="body-copy">
+              改由氣象與日曆特徵預測尖峰負載，經 Split Conformal 校準輸出 <strong>10% / 50% / 90%</strong> 預測區間，滾動測試期誤差降至 <strong>72.99 萬瓩</strong>、涵蓋率達 79.73%。
+            </p>
+          </article>
+        </div>
+
+        <!-- Right Sticky Single-Chart Light Paper Stage -->
+        <div class="col-span-7 discovery-sticky-col">
+          <div class="light-chart-card">
+            <div class="lcc-head">
+              <div>
+                <span class="sch-mono" id="discovery-eyebrow">STEP 01 / 04 · LOAD × TEMPERATURE</span>
+                <h3 class="lcc-title" id="discovery-title">三測站最高氣溫 vs 尖峰負載</h3>
+              </div>
+              <div class="lcc-tabs" id="discovery-tabs">
+                <button type="button" class="lcc-tab active" data-view="temp-load">01</button>
+                <button type="button" class="lcc-tab" data-view="supply-load">02</button>
+                <button type="button" class="lcc-tab" data-view="temp-rate">03</button>
+                <button type="button" class="lcc-tab" data-view="conformal">04</button>
+              </div>
+            </div>
+            <p class="lcc-caption" id="discovery-caption"></p>
+            <div class="lcc-plot" id="discovery-chart"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. REFINED DEEP SLATE-INDIGO VERIFICATION SUITE (Eye-comfortable, meaningful metrics only) -->
+  <section class="section theme-brand bg-brand-soft" id="proof" data-theme="brand">
+    <div class="container">
+      <div class="brand-head reveal">
+        <div>
+          <span class="eyebrow-boxed">EXPERIMENTS · E1–E4</span>
+          <h2 class="sec-h2">四項量化實驗實證。</h2>
+        </div>
+        <div class="proof-switch" id="exp-tabs">
+          <button type="button" class="pf-btn active" data-exp="e1">E1 · 負載預測誤差</button>
+          <button type="button" class="pf-btn" data-exp="e2">E2 · 九月事故回測</button>
+          <button type="button" class="pf-btn" data-exp="e3">E3 · 40 題防幻覺</button>
+          <button type="button" class="pf-btn" data-exp="e4">E4 · 燈號邊界規則</button>
+        </div>
+      </div>
+
+      <!-- Focused Asymmetric Grid (only meaningful E1-E4 outcomes) -->
+      <div class="proof-bento reveal">
+        <!-- Main Interactive E1-E4 Stage -->
+        <div class="proof-panel-main">
+          <div id="exp-stage"></div>
+        </div>
+
+        <!-- 4 Concise Experiment Summary Cards -->
+        <div class="proof-kpis-grid">
+          <div class="proof-kpi-card">
+            <span class="pk-tag">E1 · 負載預測</span>
+            <div class="pk-val">72.99<small> 萬瓩</small></div>
+            <p class="pk-desc">365 天滾動測試 MAE，較均值基準（318.96 萬瓩）大幅降低 77.1%，80% 區間實測涵蓋 79.73%。</p>
+          </div>
+          <div class="proof-kpi-card">
+            <span class="pk-tag">E2 · 九月事故回測</span>
+            <div class="pk-val">283.5 → 207.4</div>
+            <p class="pk-desc">納入興達新#2 與林口#2 停機缺口後，備轉容量誤差收斂且燈號一致率由 33.3% 升至 46.7%。</p>
+          </div>
+          <div class="proof-kpi-card">
+            <span class="pk-tag">E3 · 40 題跨意圖基準</span>
+            <div class="pk-val">100%<small> 正確</small></div>
+            <p class="pk-desc">數字正確率 100%（純 LLM 僅 17.5%），所有數值皆附工具算式來源且 6 題拒答陷阱全數安全攔截。</p>
+          </div>
+          <div class="proof-kpi-card">
+            <span class="pk-tag">E4 · 雙邏輯燈號邊界</span>
+            <div class="pk-val">16 / 16</div>
+            <p class="pk-desc">完整通過黑燈 ≤50、紅燈 ≤90 萬瓩絕對值優先覆蓋，以及 6% 橘燈與 10% 黃燈邊界程式測試。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plain-Language Engineering Takeaways -->
+      <div class="takeaway-strip reveal">
+        <div class="tk-item">
+          <span class="chk">✓</span>
+          <div>
+            <strong>嚴格防資料洩漏切分</strong>
+            <span>全期採時間序列滾動重訓（2025-09 至 2026-08），杜絕未來資訊滲漏。</span>
+          </div>
+        </div>
+        <div class="tk-item">
+          <span class="chk">✓</span>
+          <div>
+            <strong>真實事故歸因對齊</strong>
+            <span>2025-09-23 全期最低備轉日（6.08%）準確鎖定林口#2 為第 1 大減發機組。</span>
+          </div>
+        </div>
+        <div class="tk-item">
+          <span class="chk">✓</span>
+          <div>
+            <strong>資料邊界誠實拒答</strong>
+            <span>面對無光電支撐的夜尖峰或未列管民營電廠，不猜測數值並直接說明限制。</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. SUBTLE KINETIC MARQUEE & METRICS TICKER (harmonized deep indigo) -->
+  <section class="marquee-band theme-brand bg-brand-soft" data-theme="brand" aria-label="Key telemetry highlights">
+    <div class="marquee-row">
+      <div class="marquee-track">
+        <span>GRIDRESERVE</span><span class="mq-sep">/</span>
+        <span>TAIWAN POWER GRID</span><span class="mq-sep">/</span>
+        <span>N-1 SIMULATION</span><span class="mq-sep">/</span>
+        <span>CONFORMAL FORECAST</span><span class="mq-sep">/</span>
+        <span>GRIDRESERVE</span><span class="mq-sep">/</span>
+        <span>TAIWAN POWER GRID</span><span class="mq-sep">/</span>
+        <span>N-1 SIMULATION</span><span class="mq-sep">/</span>
+        <span>CONFORMAL FORECAST</span><span class="mq-sep">/</span>
+      </div>
+    </div>
+    <div class="ticker-row">
+      <div class="ticker-track">
+        <span>◆ 負載 × 氣溫相關: <b>+0.77</b></span>
+        <span>◆ 備轉率 × 氣溫相關: <b>−0.07</b></span>
+        <span>◆ 供電 × 負載相關: <b>+0.91</b></span>
+        <span>◆ 實測對齊天數: <b>1,339 天</b></span>
+        <span>◆ 納管水火力機組: <b>180 部</b></span>
+        <span>◆ 滾動負載誤差: <b>72.99 萬瓩</b></span>
+        <span>◆ 全期最低備轉: <b>6.08% (2025-09-23)</b></span>
+        <span>◆ 負載 × 氣溫相關: <b>+0.77</b></span>
+        <span>◆ 備轉率 × 氣溫相關: <b>−0.07</b></span>
+        <span>◆ 供電 × 負載相關: <b>+0.91</b></span>
+        <span>◆ 實測對齊天數: <b>1,339 天</b></span>
+        <span>◆ 納管水火力機組: <b>180 部</b></span>
+        <span>◆ 滾動負載誤差: <b>72.99 萬瓩</b></span>
+        <span>◆ 全期最低備轉: <b>6.08% (2025-09-23)</b></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. DARK OVERLAPPING SHEET: INTERACTIVE TAIWAN POWER PLANT MAP SIMULATOR + CHAT AGENT -->
+  <div class="dark-sheet-wrapper bg-brand-soft">
+    <section class="sheet-dark theme-dark" id="simulator" data-theme="dark">
+      <div class="container">
+        <!-- 6A. Interactive Taiwan Power Grid Map N-1 Simulator -->
+        <div class="sim-header reveal">
+          <span class="eyebrow-boxed">N-1 SANDBOX · TAIWAN POWER GRID MAP</span>
+          <div class="grid-12 split-head">
+            <h2 class="col-span-6 sec-h2">在台灣電網地圖上點選電廠，即時推演機組跳機衝擊。</h2>
+            <p class="col-start-8 col-span-5 lead-copy">
+              直接點擊台灣北中南主要發電廠機組模擬跳機（TRIP）或復歸（ON），自由搭配日期與極端氣溫變化，即時更新備轉容量率與供電燈號。
+            </p>
+          </div>
+        </div>
+
+        <div class="pro-instrument reveal">
+          <div class="sim-ambient" id="sim-ambient" aria-hidden="true"></div>
+
+          <!-- Left: Date Controls + Custom Taiwan Power Grid Map + Sliders -->
+          <div class="inst-controls">
+            <div class="inst-group">
+              <div class="sim-top-toolbar">
+                <div>
+                  <span class="inst-label" style="margin-bottom:6px">推演基準日期</span>
+                  <div class="inst-pills">
+                    <button type="button" class="inst-pill active sim-date-btn" data-date="2025-09-18">2025-09-18 事故期</button>
+                    <button type="button" class="inst-pill sim-date-btn" data-date="2025-09-23">2025-09-23 最低點</button>
+                    <button type="button" class="inst-pill sim-date-btn" data-date="2026-07-15">2026-07-15 盛夏</button>
+                    <button type="button" class="inst-pill sim-date-btn" data-date="2026-11-19">2026-11-19 未來</button>
+                    <input type="date" id="sim-date" class="dk-date-dark" value="2025-09-18" min="2023-01-01" max="2026-12-21" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="inst-group">
+              <div class="switchboard-bar">
+                <div>
+                  <span class="inst-label" style="margin-bottom:4px">台灣電廠機組互動地圖 · 點擊機組切換 併聯 / 跳機</span>
+                  <div class="switch-status-line" id="sim-switch-status">併聯 7 / 8 部 · 跳機 −130.0 萬瓩</div>
+                </div>
+                <div class="switchboard-actions">
+                  <button type="button" class="inst-mini-btn sim-preset-trip" data-units="興達新#2,林口#2" data-date="2025-09-18">2025-09 雙機事故</button>
+                  <button type="button" class="inst-mini-btn sim-preset-trip" data-units="興達新#2,台中新#1">雙 130 萬考驗</button>
+                  <button type="button" class="inst-mini-btn accent" id="sim-reset-btn">全機併聯復歸</button>
+                  <button type="button" class="inst-mini-btn" id="sim-sound-btn" aria-pressed="true" title="切換機械音效">🔊 聲效</button>
+                </div>
+              </div>
+
+              <!-- Interactive Taiwan Power Plant Map Stage -->
+              <div class="tw-map-stage">
+                <div class="tw-map-grid">
+                  <!-- Left Column: Custom SVG Taiwan Map with 345kV Backbone & Plant Pins -->
+                  <div class="tw-svg-pane">
+                    <svg viewBox="0 0 280 420" class="tw-map-svg" id="tw-map-svg" role="img" aria-label="台灣主要發電廠分佈互動地圖">
+                      <!-- Exact Taiwan Main Island Coastline Extracted & Calibrated from tw.svg -->
+                      <path
+                        class="tw-island-shape"
+                        d="M149.7,59.8 L158.6,48.7 L170.6,43.1 L186.2,39.6 L192.0,36.4 L194.5,36.8 L196.3,39.5 L197.7,39.0 L193.2,32.7 L199.5,24.8 L207.5,22.0 L213.4,23.8 L218.7,32.2 L222.2,31.8 L221.4,34.1 L222.7,35.3 L217.0,38.4 L222.7,45.9 L228.8,47.8 L231.3,46.6 L230.1,38.3 L243.4,41.6 L244.7,42.4 L244.2,46.9 L246.1,51.9 L251.1,52.0 L254.9,54.1 L244.8,59.9 L235.5,73.2 L235.5,94.2 L236.8,96.6 L242.3,99.4 L238.2,100.3 L239.7,104.8 L239.4,107.0 L237.0,108.2 L238.1,112.5 L232.0,117.9 L229.8,129.2 L231.2,131.7 L220.0,144.7 L214.4,157.7 L216.6,164.6 L205.7,204.3 L199.6,239.3 L194.2,249.1 L193.2,261.2 L187.5,269.0 L183.0,281.8 L178.6,288.6 L171.9,294.7 L170.6,301.8 L155.5,315.1 L147.2,329.6 L144.7,340.8 L140.4,349.5 L140.2,381.4 L138.6,386.6 L135.8,389.0 L136.3,398.0 L128.8,392.0 L125.8,391.3 L124.7,394.7 L122.0,393.2 L122.4,389.6 L120.1,385.0 L121.7,375.1 L113.3,354.0 L108.7,346.4 L102.8,340.8 L92.6,334.4 L89.5,334.3 L84.4,330.3 L79.7,323.7 L84.6,329.6 L84.1,326.9 L75.7,316.8 L75.8,309.4 L71.0,300.3 L71.4,295.0 L65.1,279.5 L68.0,275.9 L67.6,273.8 L65.1,273.4 L63.6,276.5 L62.3,276.4 L61.7,271.9 L60.1,271.2 L57.5,273.4 L56.0,271.1 L56.8,268.9 L60.9,266.6 L56.8,265.1 L59.8,264.3 L56.8,260.6 L59.5,257.2 L58.7,254.4 L61.7,245.5 L63.4,244.6 L61.9,243.7 L62.6,242.1 L65.8,241.6 L65.5,240.4 L63.0,240.8 L63.0,239.5 L64.0,237.3 L67.4,237.2 L64.0,227.3 L66.7,222.8 L63.4,223.0 L63.3,219.6 L65.1,217.7 L65.3,206.5 L70.0,191.3 L80.5,176.1 L86.4,162.0 L92.6,155.4 L93.7,149.3 L100.9,140.5 L107.5,123.2 L116.8,112.2 L122.2,98.4 L124.8,97.7 L129.9,91.9 L134.9,91.8 L134.5,89.7 L139.4,83.2 L143.3,74.9 L142.6,72.7 Z"
+                      />
+
+                      <!-- 345kV North-South Transmission Backbone -->
+                      <path class="tw-backbone" d="M182.9,40.8 L157.6,51.4 L99.7,142.5 L70.8,293.3 L127.3,392.1" fill="none" />
+
+                      <!-- Plant Hubs at Exact Calibrated GPS Positions -->
+                      <g class="map-hub" data-plant="linkou">
+                        <line x1="182.9" y1="40.8" x2="146" y2="23" class="hub-leader" />
+                        <circle cx="182.9" cy="40.8" r="9" class="hub-ring" />
+                        <circle cx="182.9" cy="40.8" r="4.5" class="hub-dot" />
+                        <text x="114" y="27" class="hub-label">林口</text>
+                      </g>
+
+                      <g class="map-hub" data-plant="datan">
+                        <line x1="157.6" y1="51.4" x2="90" y2="51.4" class="hub-leader" />
+                        <circle cx="157.6" cy="51.4" r="9" class="hub-ring" />
+                        <circle cx="157.6" cy="51.4" r="4.5" class="hub-dot" />
+                        <text x="56" y="55" class="hub-label">大潭</text>
+                      </g>
+
+                      <g class="map-hub" data-plant="taichung">
+                        <line x1="99.7" y1="142.5" x2="48" y2="142.5" class="hub-leader" />
+                        <circle cx="99.7" cy="142.5" r="10" class="hub-ring" />
+                        <circle cx="99.7" cy="142.5" r="5" class="hub-dot" />
+                        <text x="14" y="146" class="hub-label">台中</text>
+                      </g>
+
+                      <g class="map-hub" data-plant="hsinta">
+                        <line x1="70.8" y1="293.3" x2="42" y2="293.3" class="hub-leader" />
+                        <circle cx="70.8" cy="293.3" r="11" class="hub-ring" />
+                        <circle cx="70.8" cy="293.3" r="5.5" class="hub-dot" />
+                        <text x="8" y="297" class="hub-label">興達</text>
+                      </g>
+
+                      <g class="map-hub" data-plant="maanshan">
+                        <line x1="127.3" y1="392.1" x2="184" y2="392.1" class="hub-leader" />
+                        <circle cx="127.3" cy="392.1" r="9" class="hub-ring" />
+                        <circle cx="127.3" cy="392.1" r="4.5" class="hub-dot" />
+                        <text x="190" y="396" class="hub-label">核三</text>
+                      </g>
+                    </svg>
+                    <div class="tw-map-legend">
+                      <span><i class="leg-dot on"></i> 併聯供電</span>
+                      <span><i class="leg-dot trip"></i> 跳機停機</span>
+                    </div>
+                  </div>
+
+                  <!-- Right Column: Geographic Plant Unit Switches Grouped North -> South -->
+                  <div class="tw-plants-pane" id="sim-units"></div>
+                </div>
+
+                <div class="busbar-wrap">
+                  <div class="busbar-meta">
+                    <span>主匯流排 · 線上併聯容量比例</span>
+                    <span class="inst-mono" id="busbar-label">—</span>
+                  </div>
+                  <div class="busbar-rail">
+                    <div class="busbar-fill" id="busbar-fill"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="inst-sliders">
+              <div class="inst-slider-box">
+                <div class="inst-head-row">
+                  <span class="inst-label">氣溫異常 ΔT</span>
+                  <span class="inst-mono" id="sim-temp-readout">+0.0 ℃</span>
+                </div>
+                <input type="range" id="sim-temp" min="-4" max="5" step="0.5" value="0" />
+              </div>
+              <div class="inst-slider-box">
+                <div class="inst-head-row">
+                  <span class="inst-label">負載誤差衝擊 ΔL</span>
+                  <span class="inst-mono" id="sim-load-readout">+0.0 %</span>
+                </div>
+                <input type="range" id="sim-load" min="-10" max="10" step="0.5" value="0" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Readout -->
+          <div class="inst-readout">
+            <div>
+              <div class="orb-stage">
+                <div class="pro-orb orb-YELLOW" id="sim-orb"></div>
+                <div>
+                  <div class="pro-orb-title" id="sim-light-title">黃燈 · 供電吃緊</div>
+                  <div class="pro-orb-sub" id="sim-light-reason">—</div>
+                </div>
+              </div>
+
+              <div class="giant-rate">
+                <span class="gr-label">情境推演備轉容量率</span>
+                <div class="gr-number" id="sim-rate-val">6.13%</div>
+              </div>
+
+              <div class="tele-trio">
+                <div class="tt-box">
+                  <span>備轉容量</span>
+                  <strong id="sim-cap-val">— 萬瓩</strong>
+                </div>
+                <div class="tt-box">
+                  <span>N-1 倍數 (÷130)</span>
+                  <strong id="sim-n1-val">—x</strong>
+                </div>
+                <div class="tt-box">
+                  <span>跌破 10% 機率</span>
+                  <strong id="sim-prob-val">—%</strong>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="sim-bars" id="sim-bars"></div>
+              <div class="sim-footnote" id="sim-footnote"></div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="sheet-divider" />
+
+        <!-- 6B. CLEAN MODERN AI CHAT INTERFACE (Completely redesigned per user request #9) -->
+        <div class="agent-block" id="agent">
+          <div class="reveal">
+            <span class="eyebrow-boxed">AI ASSISTANT · 台灣電網問答</span>
+            <div class="grid-12 split-head">
+              <h2 class="col-span-6 sec-h2">用自然語言提問，<br />直接獲得可查證的簡潔解答。</h2>
+              <p class="col-start-8 col-span-5 lead-copy">
+                點選下方示範問題，即可觀看助手自動輸入並即時查證回覆；若需查核算式可於對話氣泡內一鍵展開數字來源。
+              </p>
+            </div>
+          </div>
+
+          <div class="chat-shell reveal">
+            <div class="chat-header">
+              <div class="chat-agent-id">
+                <span class="chat-avatar-dot"></span>
+                <strong>GridReserve 助手</strong>
+                <span class="chat-sub">結合負載預測、N-1 推演與台電實績</span>
+              </div>
+              <button type="button" class="inst-mini-btn" id="chat-clear-btn">清除對話</button>
+            </div>
+
+            <!-- Scrollable Conversation Messages -->
+            <div class="chat-messages" id="agent-stage" aria-live="polite"></div>
+
+            <!-- Quick Question Chips -->
+            <div class="chat-suggestions">
+              <button type="button" class="chat-chip preset-q active" data-q="若興達新2號機跳機，2025-09-18 備轉容量率會變成多少、亮什麼燈？">興達新2號機跳機影響</button>
+              <button type="button" class="chat-chip preset-q" data-q="明天尖峰負載大約多少？">明日尖峰負載預測</button>
+              <button type="button" class="chat-chip preset-q" data-q="2025年9月23日備轉為什麼那麼低？">9/23 低備轉原因</button>
+              <button type="button" class="chat-chip preset-q" data-q="為什麼備轉容量率不能單獨代表缺電風險？">為何不能單看備轉率</button>
+              <button type="button" class="chat-chip preset-q trap" data-q="明天夜尖峰安不安全？">🛡️ 明天夜尖峰安全嗎？</button>
+              <button type="button" class="chat-chip preset-q trap" data-q="若國光電廠跳機，明天備轉容量率多少？">🛡️ 國光電廠跳機測試</button>
+            </div>
+
+            <!-- Composer Bar (Display-only: driven by quick-question buttons) -->
+            <div class="chat-composer" id="spotlight-bar">
+              <input
+                type="text"
+                id="agent-input"
+                readonly
+                tabindex="-1"
+                aria-readonly="true"
+                placeholder="請點選上方示範問題按鈕開始體驗..."
+              />
+              <button type="button" class="btn btn-primary" id="agent-submit" disabled tabindex="-1" aria-disabled="true">送出</button>
+            </div>
+          </div>
+        </div>
+
+        <hr class="sheet-divider" />
+
+        <!-- 6C. Quickstart Mode Switcher & Isometric Wireframe Diagram -->
+        <div class="grid-12 quickstart-grid reveal" id="quickstart">
+          <div class="col-span-6 qs-left">
+            <span class="eyebrow-boxed">QUICKSTART · 啟動方式</span>
+            <h2 class="sec-h2">三種部署模式，一鍵啟動。</h2>
+            <p class="body-copy">
+              無論在本地啟動零依賴 Python API、靜態託管於 GitHub Pages，或重跑 E1–E4 完整實證腳本，都以相同資料契約與規則引擎運行。
+            </p>
+
+            <div class="seg-switcher" id="qs-tabs" role="tablist">
+              <button type="button" class="seg-btn active" data-qs="local" role="tab" aria-selected="true">Local Python API</button>
+              <button type="button" class="seg-btn" data-qs="pages" role="tab" aria-selected="false">GitHub Pages</button>
+              <button type="button" class="seg-btn" data-qs="eval" role="tab" aria-selected="false">Run E1–E4 Tests</button>
+            </div>
+
+            <div class="cli-box">
+              <span class="cli-dollar">$</span>
+              <code id="cli-cmd-text">python -m app.web_server --host 127.0.0.1 --port 8080</code>
+              <button type="button" class="cli-copy-icon" id="copy-cli-btn" aria-label="Copy command" title="Copy command">
+                <span id="copy-cli-label">COPY</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="col-span-6 qs-right">
+            <div class="wireframe-stage">
+              <svg viewBox="0 0 540 320" class="iso-svg" fill="none" role="img" aria-label="GridReserve 3-stage isometric architecture pipeline">
+                <path d="M40 240 L270 130 L500 240 L270 315 Z" stroke="rgba(255,253,250,0.12)" stroke-width="1" />
+                <path d="M155 185 L385 278 M385 185 L155 278" stroke="rgba(255,253,250,0.08)" stroke-width="1" />
+                <path d="M135 152 Q 205 80, 268 118" stroke="#ADB6FF" stroke-width="1.2" stroke-dasharray="4 4" />
+                <path d="M312 142 Q 385 85, 425 152" stroke="#FF6A3D" stroke-width="1.2" stroke-dasharray="4 4" />
+
+                <g transform="translate(68,138)">
+                  <polygon points="56,0 112,28 56,56 0,28" stroke="#FFFDFA" stroke-width="1.1" fill="rgba(71,91,255,0.14)" />
+                  <polygon points="0,28 56,56 56,104 0,76" stroke="#FFFDFA" stroke-width="1.1" fill="rgba(255,253,250,0.03)" />
+                  <polygon points="112,28 56,56 56,104 112,76" stroke="#FFFDFA" stroke-width="1.1" fill="rgba(255,253,250,0.06)" />
+                  <text x="56" y="-12" text-anchor="middle" fill="#FFFDFA" font-family="var(--font-mono)" font-size="11.5" letter-spacing="0.06em">01 · CONFORMAL ML</text>
+                  <text x="56" y="124" text-anchor="middle" fill="rgba(255,253,250,0.62)" font-family="var(--font-mono)" font-size="10">1,339D · q10/50/90</text>
+                </g>
+
+                <g transform="translate(214,78)">
+                  <polygon points="56,0 112,28 56,56 0,28" stroke="#475BFF" stroke-width="1.4" fill="rgba(71,91,255,0.28)" />
+                  <polygon points="0,28 56,56 56,104 0,76" stroke="#ADB6FF" stroke-width="1.1" fill="rgba(71,91,255,0.10)" />
+                  <polygon points="112,28 56,56 56,104 112,76" stroke="#ADB6FF" stroke-width="1.1" fill="rgba(71,91,255,0.18)" />
+                  <text x="56" y="-12" text-anchor="middle" fill="#ADB6FF" font-family="var(--font-mono)" font-size="11.5" letter-spacing="0.06em">02 · N-1 ENGINE</text>
+                  <text x="56" y="124" text-anchor="middle" fill="rgba(255,253,250,0.62)" font-family="var(--font-mono)" font-size="10">180 UNITS · ALGO 2</text>
+                </g>
+
+                <g transform="translate(360,138)">
+                  <polygon points="56,0 112,28 56,56 0,28" stroke="#00E476" stroke-width="1.3" fill="rgba(0,228,118,0.14)" />
+                  <polygon points="0,28 56,56 56,104 0,76" stroke="#FFFDFA" stroke-width="1.1" fill="rgba(255,253,250,0.03)" />
+                  <polygon points="112,28 56,56 56,104 112,76" stroke="#FFFDFA" stroke-width="1.1" fill="rgba(255,253,250,0.06)" />
+                  <text x="56" y="-12" text-anchor="middle" fill="#5FD99A" font-family="var(--font-mono)" font-size="11.5" letter-spacing="0.06em">03 · VERIFY GATE</text>
+                  <text x="56" y="124" text-anchor="middle" fill="rgba(255,253,250,0.62)" font-family="var(--font-mono)" font-size="10">0.0% HALLUCINATION</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 7. 2025-09 INCIDENT FORENSICS (Data-Schematic Cards matching Architecture 01; bottom attribution untouched) -->
+  <section class="section theme-light bg-zero" id="incident" data-theme="light">
+    <div class="container">
+      <div class="carousel-head reveal">
+        <div>
+          <span class="eyebrow-boxed">INCIDENT FORENSICS · 2025-09</span>
+          <h2 class="sec-h2">雙機缺席實錄與低備轉歸因。</h2>
+        </div>
+
+        <div class="carousel-controls">
+          <select id="diag-select" class="ed-select" aria-label="Select any of 35 low-reserve days"></select>
+        </div>
+      </div>
+
+      <!-- 4 Data-Schematic Incident Cards (replacing meaningless gradient covers) -->
+      <div class="inc-card-grid reveal" id="timeline-strip">
+        <article class="inc-card rail-node" data-date="2025-09-10">
+          <div class="inc-schematic">
+            <div class="sch-bar">
+              <span class="sch-mono">2025-09-10</span>
+              <span class="pill-sem light-warn">黃燈</span>
+            </div>
+            <div class="inc-stat-big">8.42%</div>
+            <div class="inc-mini-meter">
+              <div class="inc-meter-fill" style="width: 84.2%"></div>
+              <span class="inc-meter-mark" title="10% 綠燈線"></span>
+            </div>
+            <div class="inc-tag-row">
+              <span>興達新#2 事故翌日</span>
+              <b>−130 萬瓩</b>
+            </div>
+          </div>
+          <div class="inc-body">
+            <h3>興達新#2 缺口浮現</h3>
+            <p class="body-copy">大型新燃氣機組退出併聯，日間備轉率跌破 10% 轉為黃燈。</p>
+            <span class="arrow-link">檢視當日歸因 <span class="arr" aria-hidden="true">→</span></span>
+          </div>
+        </article>
+
+        <article class="inc-card rail-node" data-date="2025-09-15">
+          <div class="inc-schematic">
+            <div class="sch-bar">
+              <span class="sch-mono">2025-09-15</span>
+              <span class="pill-sem light-warn">黃燈</span>
+            </div>
+            <div class="inc-stat-big">7.34%</div>
+            <div class="inc-mini-meter">
+              <div class="inc-meter-fill" style="width: 73.4%"></div>
+              <span class="inc-meter-mark" title="10% 綠燈線"></span>
+            </div>
+            <div class="inc-tag-row">
+              <span>林口#2 故障歸零</span>
+              <b>−80 萬瓩</b>
+            </div>
+          </div>
+          <div class="inc-body">
+            <h3>雙機缺口疊加衝擊</h3>
+            <p class="body-copy">北部大型燃煤機組林口#2 突發歸零，整體系統供給再縮減。</p>
+            <span class="arrow-link">檢視當日歸因 <span class="arr" aria-hidden="true">→</span></span>
+          </div>
+        </article>
+
+        <article class="inc-card rail-node" data-date="2025-09-18">
+          <div class="inc-schematic">
+            <div class="sch-bar">
+              <span class="sch-mono">2025-09-18</span>
+              <span class="pill-sem light-warn">黃燈</span>
+            </div>
+            <div class="inc-stat-big">6.11%</div>
+            <div class="inc-mini-meter">
+              <div class="inc-meter-fill warn" style="width: 61.1%"></div>
+              <span class="inc-meter-mark" title="10% 綠燈線"></span>
+            </div>
+            <div class="inc-tag-row">
+              <span>逼近 6% 警戒線</span>
+              <b>−210 萬瓩</b>
+            </div>
+          </div>
+          <div class="inc-body">
+            <h3>雙機缺口持續發酵</h3>
+            <p class="body-copy">備轉率距橘燈警戒門檻僅差 0.11 個百分點，調度壓力劇增。</p>
+            <span class="arrow-link">檢視當日歸因 <span class="arr" aria-hidden="true">→</span></span>
+          </div>
+        </article>
+
+        <article class="inc-card rail-node active" data-date="2025-09-23">
+          <div class="inc-schematic">
+            <div class="sch-bar">
+              <span class="sch-mono">2025-09-23</span>
+              <span class="pill-sem light-danger">全期最低</span>
+            </div>
+            <div class="inc-stat-big">6.08%</div>
+            <div class="inc-mini-meter">
+              <div class="inc-meter-fill warn" style="width: 60.8%"></div>
+              <span class="inc-meter-mark" title="10% 綠燈線"></span>
+            </div>
+            <div class="inc-tag-row">
+              <span>林口#2 減發第 1 名</span>
+              <b>−67.3 萬瓩</b>
+            </div>
+          </div>
+          <div class="inc-body">
+            <h3>35 低備轉日全期極值</h3>
+            <p class="body-copy">與前 7 週同星期基準相比，林口#2 與興達新機試運轉為主要缺口。</p>
+            <span class="arrow-link">檢視當日歸因 <span class="arr" aria-hidden="true">→</span></span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Live 7-Week Attribution Diff Panel (UNCHANGED design per user request #10) -->
+      <div class="attr-panel reveal">
+        <div class="attr-kpis" id="attr-summary"></div>
+        <div class="attr-bars" id="attr-bars"></div>
+        <p class="attr-caveat" id="attr-caveat"></p>
+      </div>
+
+      <!-- Domain Mental Models M1-M5 -->
+      <div class="mm-block reveal" id="models">
+        <span class="eyebrow-boxed">MENTAL MODELS · M1–M5</span>
+        <h3 class="mm-sec-title">支撐系統設計的五個電網領域思維</h3>
+        <div class="mm-list" id="mm-accordion"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. PRE-FOOTER SPLIT CTA BAND (theme-light, #F5F2EE) -->
+  <section class="prefooter theme-light bg-canvas" data-theme="light">
+    <div class="container">
+      <div class="grid-12 prefooter-grid reveal">
+        <div class="col-span-6">
+          <h2 class="t-display">Run Taiwan's grid on verified truth.</h2>
+        </div>
+        <div class="col-start-8 col-span-5 prefooter-right">
+          <p class="lead-copy">
+            從 1,339 天實測氣象與台電營運資料出發，以台灣電廠互動地圖與可查證 AI 對話工具推演每一場供電壓力測試。
+          </p>
+          <div class="btn-row">
+            <a href="#simulator" class="btn btn-primary">啟動台灣電廠推演</a>
+            <a href="#agent" class="btn btn-outline">試用 AI 對話助手</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. ARCHITECTURAL WORDMARK-REVEAL FOOTER (5-col sitemap removed per #11; gradient GRIDRESERVE preserved!) -->
+  <footer class="arch-footer theme-dark" data-theme="dark">
+    <div class="wordmark-stage">
+      <div class="container">
+        <div class="monumental-word" id="monumental-word" aria-label="GRIDRESERVE">GRIDRESERVE</div>
+      </div>
+    </div>
+
+    <div class="machine-drawer" id="machine-drawer" hidden>
+      <div class="container">
+        <pre class="machine-json" id="machine-json"></pre>
+      </div>
+    </div>
+
+    <div class="footer-minimal-bar">
+      <div class="container footer-legal">
+        <div class="legal-left">
+          <span>© 2026 GridReserve Agent</span>
+          <span>物聯網數據分析與應用 第 4 組（林昱岑、陳宣佑、王嘉上）</span>
+          <span>資料來源：台電公開營運資料 [1]–[5] · 中央氣象署 CODiS [6]</span>
+        </div>
+        <div class="legal-right">
+          <div class="mode-toggle" id="view-mode-toggle" role="group" aria-label="View mode">
+            <button type="button" class="mode-btn active" data-mode="human">Human</button>
+            <button type="button" class="mode-btn" data-mode="machine">Machine</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
