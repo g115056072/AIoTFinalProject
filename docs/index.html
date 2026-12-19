@@ -465,50 +465,50 @@
                 <div class="tw-map-grid">
                   <!-- Left Column: Custom SVG Taiwan Map with 345kV Backbone & Plant Pins -->
                   <div class="tw-svg-pane">
-                    <svg viewBox="0 0 240 420" class="tw-map-svg" id="tw-map-svg" role="img" aria-label="台灣主要發電廠分佈互動地圖">
-                      <!-- Accurate WGS84 cos(23.7°) Projected Taiwan Main Island Outline -->
+                    <svg viewBox="0 0 280 420" class="tw-map-svg" id="tw-map-svg" role="img" aria-label="台灣主要發電廠分佈互動地圖">
+                      <!-- Exact Taiwan Main Island Coastline Extracted & Calibrated from tw.svg -->
                       <path
                         class="tw-island-shape"
-                        d="M167,22 L177,28 L189,37 L203,44 L208,52 L200,59 L191,68 L188,80 L194,95 L194,112 L187,132 L180,152 L174,174 L167,198 L161,222 L154,246 L146,272 L136,298 L128,324 L123,348 L122,368 L119,384 L112,394 L106,389 L103,372 L96,352 L88,332 L76,314 L64,296 L53,276 L45,254 L41,232 L40,210 L44,188 L52,166 L64,144 L78,122 L92,102 L106,82 L120,64 L134,48 L150,32 Z"
+                        d="M149.7,59.8 L158.6,48.7 L170.6,43.1 L186.2,39.6 L192.0,36.4 L194.5,36.8 L196.3,39.5 L197.7,39.0 L193.2,32.7 L199.5,24.8 L207.5,22.0 L213.4,23.8 L218.7,32.2 L222.2,31.8 L221.4,34.1 L222.7,35.3 L217.0,38.4 L222.7,45.9 L228.8,47.8 L231.3,46.6 L230.1,38.3 L243.4,41.6 L244.7,42.4 L244.2,46.9 L246.1,51.9 L251.1,52.0 L254.9,54.1 L244.8,59.9 L235.5,73.2 L235.5,94.2 L236.8,96.6 L242.3,99.4 L238.2,100.3 L239.7,104.8 L239.4,107.0 L237.0,108.2 L238.1,112.5 L232.0,117.9 L229.8,129.2 L231.2,131.7 L220.0,144.7 L214.4,157.7 L216.6,164.6 L205.7,204.3 L199.6,239.3 L194.2,249.1 L193.2,261.2 L187.5,269.0 L183.0,281.8 L178.6,288.6 L171.9,294.7 L170.6,301.8 L155.5,315.1 L147.2,329.6 L144.7,340.8 L140.4,349.5 L140.2,381.4 L138.6,386.6 L135.8,389.0 L136.3,398.0 L128.8,392.0 L125.8,391.3 L124.7,394.7 L122.0,393.2 L122.4,389.6 L120.1,385.0 L121.7,375.1 L113.3,354.0 L108.7,346.4 L102.8,340.8 L92.6,334.4 L89.5,334.3 L84.4,330.3 L79.7,323.7 L84.6,329.6 L84.1,326.9 L75.7,316.8 L75.8,309.4 L71.0,300.3 L71.4,295.0 L65.1,279.5 L68.0,275.9 L67.6,273.8 L65.1,273.4 L63.6,276.5 L62.3,276.4 L61.7,271.9 L60.1,271.2 L57.5,273.4 L56.0,271.1 L56.8,268.9 L60.9,266.6 L56.8,265.1 L59.8,264.3 L56.8,260.6 L59.5,257.2 L58.7,254.4 L61.7,245.5 L63.4,244.6 L61.9,243.7 L62.6,242.1 L65.8,241.6 L65.5,240.4 L63.0,240.8 L63.0,239.5 L64.0,237.3 L67.4,237.2 L64.0,227.3 L66.7,222.8 L63.4,223.0 L63.3,219.6 L65.1,217.7 L65.3,206.5 L70.0,191.3 L80.5,176.1 L86.4,162.0 L92.6,155.4 L93.7,149.3 L100.9,140.5 L107.5,123.2 L116.8,112.2 L122.2,98.4 L124.8,97.7 L129.9,91.9 L134.9,91.8 L134.5,89.7 L139.4,83.2 L143.3,74.9 L142.6,72.7 Z"
                       />
 
                       <!-- 345kV North-South Transmission Backbone -->
-                      <path class="tw-backbone" d="M148,40 L127,50 L79,138 L55,286 L102,383" fill="none" />
+                      <path class="tw-backbone" d="M182.9,40.8 L157.6,51.4 L99.7,142.5 L70.8,293.3 L127.3,392.1" fill="none" />
 
-                      <!-- Plant Hubs at real WGS84 coastal positions -->
+                      <!-- Plant Hubs at Exact Calibrated GPS Positions -->
                       <g class="map-hub" data-plant="linkou">
-                        <line x1="148" y1="40" x2="205" y2="34" class="hub-leader" />
-                        <circle cx="148" cy="40" r="9" class="hub-ring" />
-                        <circle cx="148" cy="40" r="4.5" class="hub-dot" />
-                        <text x="209" y="38" class="hub-label">林口</text>
+                        <line x1="182.9" y1="40.8" x2="146" y2="23" class="hub-leader" />
+                        <circle cx="182.9" cy="40.8" r="9" class="hub-ring" />
+                        <circle cx="182.9" cy="40.8" r="4.5" class="hub-dot" />
+                        <text x="114" y="27" class="hub-label">林口</text>
                       </g>
 
                       <g class="map-hub" data-plant="datan">
-                        <line x1="127" y1="50" x2="48" y2="50" class="hub-leader" />
-                        <circle cx="127" cy="50" r="9" class="hub-ring" />
-                        <circle cx="127" cy="50" r="4.5" class="hub-dot" />
-                        <text x="14" y="54" class="hub-label">大潭</text>
+                        <line x1="157.6" y1="51.4" x2="90" y2="51.4" class="hub-leader" />
+                        <circle cx="157.6" cy="51.4" r="9" class="hub-ring" />
+                        <circle cx="157.6" cy="51.4" r="4.5" class="hub-dot" />
+                        <text x="56" y="55" class="hub-label">大潭</text>
                       </g>
 
                       <g class="map-hub" data-plant="taichung">
-                        <line x1="79" y1="138" x2="36" y2="138" class="hub-leader" />
-                        <circle cx="79" cy="138" r="10" class="hub-ring" />
-                        <circle cx="79" cy="138" r="5" class="hub-dot" />
-                        <text x="6" y="142" class="hub-label">台中</text>
+                        <line x1="99.7" y1="142.5" x2="48" y2="142.5" class="hub-leader" />
+                        <circle cx="99.7" cy="142.5" r="10" class="hub-ring" />
+                        <circle cx="99.7" cy="142.5" r="5" class="hub-dot" />
+                        <text x="14" y="146" class="hub-label">台中</text>
                       </g>
 
                       <g class="map-hub" data-plant="hsinta">
-                        <line x1="55" y1="286" x2="24" y2="286" class="hub-leader" />
-                        <circle cx="55" cy="286" r="11" class="hub-ring" />
-                        <circle cx="55" cy="286" r="5.5" class="hub-dot" />
-                        <text x="2" y="274" class="hub-label">興達</text>
+                        <line x1="70.8" y1="293.3" x2="42" y2="293.3" class="hub-leader" />
+                        <circle cx="70.8" cy="293.3" r="11" class="hub-ring" />
+                        <circle cx="70.8" cy="293.3" r="5.5" class="hub-dot" />
+                        <text x="8" y="297" class="hub-label">興達</text>
                       </g>
 
                       <g class="map-hub" data-plant="maanshan">
-                        <line x1="102" y1="383" x2="170" y2="383" class="hub-leader" />
-                        <circle cx="102" cy="383" r="9" class="hub-ring" />
-                        <circle cx="102" cy="383" r="4.5" class="hub-dot" />
-                        <text x="175" y="387" class="hub-label">核三</text>
+                        <line x1="127.3" y1="392.1" x2="184" y2="392.1" class="hub-leader" />
+                        <circle cx="127.3" cy="392.1" r="9" class="hub-ring" />
+                        <circle cx="127.3" cy="392.1" r="4.5" class="hub-dot" />
+                        <text x="190" y="396" class="hub-label">核三</text>
                       </g>
                     </svg>
                     <div class="tw-map-legend">

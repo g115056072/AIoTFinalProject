@@ -1347,8 +1347,8 @@ code {
 
 .tw-map-grid {
   display: grid;
-  grid-template-columns: 230px 1fr;
-  gap: 28px;
+  grid-template-columns: 256px 1fr;
+  gap: 24px;
   align-items: center;
 }
 
@@ -1361,15 +1361,17 @@ code {
 
 .tw-map-svg {
   width: 100%;
-  max-width: 225px;
+  max-width: 252px;
   height: auto;
   display: block;
 }
 
 .tw-island-shape {
   fill: rgba(71, 91, 255, 0.14);
-  stroke: rgba(255, 253, 250, 0.42);
-  stroke-width: 1.4;
+  stroke: rgba(255, 253, 250, 0.48);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }
 
 .tw-backbone {
