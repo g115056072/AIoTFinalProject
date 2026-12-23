@@ -524,7 +524,7 @@ def export_web_data_bundle(
     daily_series = [
         {
             "date": row["date"].strftime("%Y-%m-%d"),
-            "supply": round(float(row["net_supply_wan_kw"]), 1),
+            "supply": round(float(row["net_supply_wan_kw"]), 2),
             "load": round(float(row["peak_load_wan_kw"]), 1),
             "reserve": round(float(row["reserve_capacity_wan_kw"]), 1),
             "rate": round(float(row["reserve_rate_pct"]), 2),

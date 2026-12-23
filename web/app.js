@@ -735,8 +735,25 @@
       const row = (DATA.daily_series || []).find((d) => d.date === dateStr);
       if (!row) return { error: `日期 ${dateStr} 超出資料涵蓋範圍` };
       if (dateStr >= "2025-09-09" && dateStr <= "2025-09-25") {
-        const pre = DATA.daily_series.filter((d) => d.date >= "2025-08-01" && d.date < "2025-09-09");
-        sRef = Number((pre.reduce((a, b) => a + b.supply, 0) / pre.length).toFixed(1));
+        const incidentStart = new Date("2025-09-09T00:00:00Z");
+        const windowStart = new Date(incidentStart);
+        windowStart.setUTCDate(windowStart.getUTCDate() - 42);
+        const weekday = new Date(`${dateStr}T00:00:00Z`).getUTCDay();
+        const sameWeekdaySupplies = (DATA.daily_series || [])
+          .filter((d) => {
+            const date = new Date(`${d.date}T00:00:00Z`);
+            return date >= windowStart && date < incidentStart && date.getUTCDay() === weekday;
+          })
+          .map((d) => d.supply)
+          .sort((a, b) => a - b);
+        let median = row.supply;
+        if (sameWeekdaySupplies.length > 0) {
+          const middle = Math.floor(sameWeekdaySupplies.length / 2);
+          median = sameWeekdaySupplies.length % 2
+            ? sameWeekdaySupplies[middle]
+            : (sameWeekdaySupplies[middle - 1] + sameWeekdaySupplies[middle]) / 2;
+        }
+        sRef = Number(median.toFixed(1));
         sourceDesc = "事故前同星期供電中位數";
       } else {
         sRef = row.supply;
